@@ -1,7 +1,8 @@
-import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Observable, catchError, finalize, map, of, shareReplay, tap, throwError } from 'rxjs';
+import { ApiResponse } from '../../../services/model.service';
 
 @Injectable({
   providedIn: 'root'
@@ -15,18 +16,64 @@ export class AuthService {
   private readonly API_URL = 'http://localhost:8080/auth';
 
   private platformId = inject(PLATFORM_ID);
+  private readonly roleAtual = signal<string | null>(null);
+  private tokenVerificado: string | null = null;
+  private consultaEmAndamento?: { token: string; resultado: Observable<boolean> };
 
   constructor(private http: HttpClient) { }
 
   isAdmin(): boolean {
     if (!isPlatformBrowser(this.platformId)) return false;
-    return localStorage.getItem('teachhub_role') === 'administrador';
+    return this.roleAtual() === 'administrador'
+      && this.tokenVerificado === localStorage.getItem('teachhub_token');
+  }
+
+  sincronizarPermissao(): Observable<boolean> {
+    if (!isPlatformBrowser(this.platformId)) return of(false);
+    const token = localStorage.getItem('teachhub_token');
+    if (!token) {
+      this.roleAtual.set(null);
+      this.tokenVerificado = null;
+      localStorage.removeItem('teachhub_role');
+      return of(false);
+    }
+    if (this.consultaEmAndamento?.token === token) return this.consultaEmAndamento.resultado;
+
+    const resultado: Observable<boolean> = this.http.get<ApiResponse<{ role: string }>>(`${this.API_URL}/me`).pipe(
+      map(res => {
+        // Uma resposta de outra sessão não deve restaurar permissões após logout ou troca de conta.
+        if (localStorage.getItem('teachhub_token') !== token) return false;
+        const role = res.data.role.toLowerCase();
+        this.tokenVerificado = token;
+        this.roleAtual.set(role);
+        localStorage.setItem('teachhub_role', role);
+        return this.isAdmin();
+      }),
+      catchError((erro: HttpErrorResponse) => {
+        if (localStorage.getItem('teachhub_token') === token) {
+          this.roleAtual.set(null);
+          this.tokenVerificado = null;
+          localStorage.removeItem('teachhub_role');
+          if (erro.status === 401) this.logout();
+        }
+        return throwError(() => erro);
+      }),
+      finalize(() => {
+        if (this.consultaEmAndamento?.resultado === resultado) this.consultaEmAndamento = undefined;
+      }),
+      shareReplay({ bufferSize: 1, refCount: true })
+    );
+    this.consultaEmAndamento = { token, resultado };
+    return resultado;
   }
 
   private salvarSessao(res: any) {
     if (res.data && res.data.token) {
       localStorage.setItem('teachhub_token', res.data.token);
-      localStorage.setItem('teachhub_role', res.data.role);
+      const role = res.data.role.toLowerCase();
+      localStorage.setItem('teachhub_role', role);
+      this.tokenVerificado = res.data.token;
+      this.roleAtual.set(role);
     }
   }
 
@@ -37,6 +84,9 @@ export class AuthService {
   }
 
   logout(): void {
+    this.roleAtual.set(null);
+    this.tokenVerificado = null;
+    this.consultaEmAndamento = undefined;
     localStorage.removeItem('teachhub_token');
     localStorage.removeItem('teachhub_role');
   }

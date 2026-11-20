@@ -46,5 +46,13 @@
       </mat-card-content>
     </mat-card>
 
+    <mat-card *ngIf="administrador" class="menu-card" (click)="navegarPara('configuracoes')" appearance="outlined">
+      <mat-card-content>
+        <mat-icon class="material-symbols-outlined">settings</mat-icon>
+        <mat-card-title>Configurações</mat-card-title>
+        <mat-card-subtitle>Gerencie usuários e conteúdos</mat-card-subtitle>
+      </mat-card-content>
+    </mat-card>
+
   </div>
 </div>

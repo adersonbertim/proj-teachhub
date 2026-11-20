@@ -38,6 +38,12 @@ export const routes: Routes = [
                 title: 'Início | TeachHub',
                 loadComponent: () => import('./pages/home/home.component').then(m => m.HomeComponent)
             },
+            {
+                path: 'configuracoes',
+                canActivate: [authGuard, adminGuard],
+                title: 'Configurações | TeachHub',
+                loadComponent: () => import('./pages/configuracoes/configuracoes.component').then(m => m.ConfiguracoesComponent)
+            },
 
             {
                 path: 'postagens',

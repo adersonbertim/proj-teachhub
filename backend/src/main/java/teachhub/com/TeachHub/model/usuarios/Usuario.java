@@ -44,6 +44,10 @@ public class Usuario implements UserDetails{
     @Column(nullable = false, length = 100)
     private String senha;
 
+    @JsonIgnore
+    @Column(name = "versao_autenticacao", nullable = false)
+    private long versaoAutenticacao = 0;
+
     @Column
     private LocalDateTime dataCadastro;
 

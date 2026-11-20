@@ -61,6 +61,24 @@ public class EmailService {
                         + "\n\nEquipe TeachHub");
     }
 
+    public boolean enviarEmailSenhaAlteradaPorAdministrador(String destino, String nome) {
+        SimpleMailMessage mensagem = new SimpleMailMessage();
+        mensagem.setFrom(remetente);
+        mensagem.setTo(destino);
+        mensagem.setSubject("Sua senha no TeachHub foi alterada por um administrador");
+        mensagem.setText("Olá, " + nome + ". Um administrador do TeachHub redefiniu sua senha. "
+                + "As sessões anteriores foram encerradas. Entre em contato com a administração "
+                + "pelo canal habitual para obter suas novas credenciais ou esclarecer a alteração."
+                + "\n\nEquipe TeachHub");
+        try {
+            mailSender.send(mensagem);
+            return true;
+        } catch (MailException e) {
+            logger.error("Falha ao enviar notificação de redefinição de senha ({})", e.getClass().getSimpleName());
+            return false;
+        }
+    }
+
     public void enviarEmailPostagemCriada(String destino, String nome, String titulo) {
         enviarEmail(destino, "Sua postagem foi publicada no TeachHub",
                 "Olá, " + nome + "! Sua postagem “" + titulo + "” foi publicada com sucesso no TeachHub."

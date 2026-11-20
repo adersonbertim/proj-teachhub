@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { MaterialModule } from '../../material-module';
 import { AuthService } from '../../core/services/auth/auth.service';
@@ -12,8 +12,17 @@ import Swal from 'sweetalert2';
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss'
 })
-export class SidebarComponent {
+export class SidebarComponent implements OnInit {
+  get administrador(): boolean {
+    return this.authService.isAdmin();
+  }
   constructor(private router : Router, private authService: AuthService){}
+
+  ngOnInit(): void {
+    this.authService.sincronizarPermissao().subscribe({ error: () => {
+      // A falha limpa a permissão no serviço; o menu administrativo permanece oculto.
+    } });
+  }
 
   @Input() isSidebarCollapsed: boolean = false;
 

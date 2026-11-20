@@ -32,6 +32,8 @@ public class JWTService {
         return JWT.create()
                 .withIssuer("TeachHub")
                 .withSubject(usuario.getEmail())
+                .withClaim("usuarioId", usuario.getId())
+                .withClaim("versaoAutenticacao", usuario.getVersaoAutenticacao())
                 .withExpiresAt(genExpirationDate())
                 .sign(algorithm);
 
@@ -39,6 +41,17 @@ public class JWTService {
 
     private Instant genExpirationDate(){
         return LocalDateTime.now().plusHours(8).toInstant(ZoneOffset.of("-03:00"));
+    }
+
+    public boolean correspondeAoUsuario(String token, Usuario usuario) {
+        try {
+            var jwt = JWT.require(algorithm).withIssuer("TeachHub").build().verify(token);
+            return usuario.getId().equals(jwt.getClaim("usuarioId").asLong())
+                    && Long.valueOf(usuario.getVersaoAutenticacao())
+                    .equals(jwt.getClaim("versaoAutenticacao").asLong());
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     //Vai validar o token, retorna o email guardado no token

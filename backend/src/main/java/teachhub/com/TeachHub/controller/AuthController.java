@@ -4,6 +4,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.CacheControl;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +23,17 @@ public class AuthController {
     private final JWTService jwtService;
     private final UsuarioService usuarioService;
     private final GoogleAuthService googleAuthService;
+
+    public record SessaoAtualDTO(String role) {}
+
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponse<SessaoAtualDTO>> sessaoAtual(@AuthenticationPrincipal Usuario usuario) {
+        if (usuario == null) {
+            return ResponseEntity.status(401).body(ApiResponse.error("Não autenticado"));
+        }
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(ApiResponse.success(new SessaoAtualDTO(usuario.getRole().getNomeFuncao())));
+    }
 
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<LoginResponseDTO>> login (@RequestBody @Valid UsuarioLoginDTO dto){

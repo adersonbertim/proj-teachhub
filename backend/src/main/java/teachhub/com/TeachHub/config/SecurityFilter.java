@@ -33,6 +33,7 @@ public class SecurityFilter extends OncePerRequestFilter {
                 // Buscamos o usuário, mas se não achar, apenas não autenticamos
                 // Em vez de Throw, usamos ifPresent ou findByEmail().ifPresent(...)
                 usuarioRepository.findByEmail(email).ifPresent(usuario -> {
+                    if (!jwtService.correspondeAoUsuario(token, usuario)) return;
                     var autenticacao = new UsernamePasswordAuthenticationToken(
                             usuario,
                             null,

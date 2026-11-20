@@ -114,6 +114,11 @@ public class ComentariosService extends AService<Comentarios, ComentariosReposit
     @Transactional
     public void apagarTodosDoUsuario(Usuario usuario) {
         likeRepository.deleteByUsuario(usuario);
+        apagarConteudosDoUsuario(usuario);
+    }
+
+    @Transactional
+    public void apagarConteudosDoUsuario(Usuario usuario) {
         for (Comentarios comentario : repository.findByUsuario(usuario)) {
 
             if (repository.existsById(comentario.getId_comentarios())) {

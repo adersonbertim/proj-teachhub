@@ -2,6 +2,11 @@ package teachhub.com.TeachHub.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import jakarta.persistence.EntityNotFoundException;
+import teachhub.com.TeachHub.model.inscricoes.InscricoesRepository;
+import teachhub.com.TeachHub.model.itens_notficacao.ItensNotificacaoRepository;
 import org.springframework.web.multipart.MultipartFile;
 import teachhub.com.TeachHub.model.like.LikeRepository;
 import teachhub.com.TeachHub.model.log_ia.LogIARepository;
@@ -25,6 +30,8 @@ public class PerfilService {
     private final ComentariosService comentariosService;
     private final LikeRepository likeRepository;
     private final EmailService emailService;
+    private final InscricoesRepository inscricoesRepository;
+    private final ItensNotificacaoRepository itensNotificacaoRepository;
 
     public PerfilService(
             UsuarioService usuarioService,
@@ -33,7 +40,9 @@ public class PerfilService {
             UsuarioRepository usuarioRepository,
             LogIARepository logIARepository, FavoritoService favoritoService,
             ComentariosService comentariosService, LikeRepository likeRepository,
-            EmailService emailService
+            EmailService emailService,
+            InscricoesRepository inscricoesRepository,
+            ItensNotificacaoRepository itensNotificacaoRepository
     ) {
         this.usuarioService = usuarioService;
         this.postagemService = postagemService;
@@ -44,6 +53,8 @@ public class PerfilService {
         this.comentariosService = comentariosService;
         this.likeRepository = likeRepository;
         this.emailService = emailService;
+        this.inscricoesRepository = inscricoesRepository;
+        this.itensNotificacaoRepository = itensNotificacaoRepository;
     }
 
 
@@ -101,6 +112,14 @@ public class PerfilService {
 
     @Transactional
     public void excluirConta(Usuario usuario) {
+        var administradores = usuarioRepository.bloquearAdministradores();
+        usuario = usuarioRepository.buscarParaAtualizar(usuario.getId())
+                .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));
+        if ("administrador".equalsIgnoreCase(usuario.getRole().getNomeFuncao()) && administradores.size() <= 1) {
+            throw new IllegalArgumentException("Não é possível excluir o último administrador do sistema");
+        }
+        inscricoesRepository.deleteByUsuario(usuario);
+        itensNotificacaoRepository.deleteByUsuario(usuario);
         favoritoService.deletarTodosDoUsuario(usuario);
         likeRepository.deleteByUsuario(usuario);
         comentariosService.apagarTodosDoUsuario(usuario);
@@ -108,6 +127,14 @@ public class PerfilService {
         logIARepository.deleteByUser(usuario);
 
         usuarioRepository.delete(usuario);
-        emailService.enviarEmailContaExcluida(usuario.getEmail(), usuario.getNome());
+        String email = usuario.getEmail();
+        String nome = usuario.getNome();
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        emailService.enviarEmailContaExcluida(email, nome);
+                    }
+                });
     }
 }

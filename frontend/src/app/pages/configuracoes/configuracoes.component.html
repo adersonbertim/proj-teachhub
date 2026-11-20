@@ -1,0 +1,84 @@
+<main class="configuracoes" [attr.aria-busy]="ocupado">
+  <header>
+    <span class="eyebrow">ADMINISTRAÇÃO</span>
+    <h1>Configurações</h1>
+    <p>Gerencie os usuários e os conteúdos da comunidade TeachHub.</p>
+  </header>
+
+  <p class="erro" role="alert" *ngIf="erro">{{ erro }}</p>
+  <p role="status" *ngIf="ocupado">Aguarde, processando…</p>
+
+  <section class="painel" *ngIf="usuarioSenha as usuario">
+    <h2>Redefinir senha de {{ usuario.nome }}</h2>
+    <p>O e-mail avisará sobre a alteração. Combine a entrega da nova senha com o usuário por um canal seguro.</p>
+    <form (ngSubmit)="redefinirSenha()" #senhaForm="ngForm" class="senha-form">
+      <label>Nova senha
+        <input type="password" name="senha" [(ngModel)]="senha" required minlength="8" maxlength="72"
+          autocomplete="new-password" [disabled]="ocupado">
+      </label>
+      <label>Confirme a nova senha
+        <input type="password" name="confirmacao" [(ngModel)]="confirmacaoSenha" required minlength="8" maxlength="72"
+          autocomplete="new-password" [disabled]="ocupado">
+      </label>
+      <div class="acoes">
+        <button type="submit" [disabled]="ocupado || senhaForm.invalid">Alterar senha</button>
+        <button type="button" class="secundario" (click)="fecharSenha()" [disabled]="ocupado">Cancelar</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="painel">
+    <h2>Usuários <span class="contador" *ngIf="carregado">{{ total }}</span></h2>
+    <form class="busca" (ngSubmit)="buscar()">
+      <label for="busca-usuarios">Buscar por nome ou e-mail</label>
+      <div class="acoes">
+        <input id="busca-usuarios" name="busca" [(ngModel)]="busca" maxlength="100" type="search" [disabled]="ocupado">
+        <button type="submit" [disabled]="ocupado">Buscar</button>
+      </div>
+    </form>
+    <div class="tabela-scroll">
+      <table>
+        <caption class="sr-only">Usuários cadastrados no TeachHub</caption>
+        <thead><tr><th scope="col">Usuário</th><th scope="col">Perfil</th><th scope="col">Cadastro</th><th scope="col">Ações</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let usuario of usuarios">
+            <td><strong>{{ usuario.nome }}</strong> <small *ngIf="usuario.proprioUsuario">(você)</small><span class="email">{{ usuario.email }}</span></td>
+            <td><span class="perfil" [class.admin]="usuario.role === 'administrador'">{{ usuario.role === 'administrador' ? 'Administrador' : 'Professor' }}</span></td>
+            <td>{{ usuario.dataCadastro | date:'dd/MM/yyyy' }}</td>
+            <td><div class="acoes">
+              <button type="button" class="secundario" (click)="verConteudos(usuario)" [disabled]="ocupado">Conteúdos</button>
+              <button type="button" class="secundario" (click)="abrirSenha(usuario)" [disabled]="ocupado">Redefinir senha</button>
+              <button type="button" class="secundario" *ngIf="usuario.role !== 'administrador'" (click)="promover(usuario)" [disabled]="ocupado">Tornar administrador</button>
+              <button type="button" class="perigo" (click)="excluirConta(usuario)" [disabled]="ocupado || usuario.proprioUsuario">Excluir conta</button>
+            </div></td>
+          </tr>
+          <tr *ngIf="carregado && !usuarios.length"><td colspan="4">Nenhum usuário encontrado.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <nav class="paginacao" aria-label="Páginas de usuários" *ngIf="totalPaginas > 0">
+      <button class="secundario" type="button" (click)="buscar(pagina - 1)" [disabled]="ocupado || pagina === 0">Anterior</button>
+      <span>Página {{ pagina + 1 }} de {{ totalPaginas }}</span>
+      <button class="secundario" type="button" (click)="buscar(pagina + 1)" [disabled]="ocupado || pagina + 1 >= totalPaginas">Próxima</button>
+    </nav>
+  </section>
+
+  <section class="painel" *ngIf="selecionado as usuario">
+    <h2>Conteúdos de {{ usuario.nome }}</h2>
+    <div class="acoes">
+      <button class="perigo" type="button" (click)="excluirConteudo()" [disabled]="ocupado || !conteudos.length">Excluir todos os conteúdos</button>
+      <button class="secundario" type="button" (click)="selecionado = null" [disabled]="ocupado">Fechar</button>
+    </div>
+    <p *ngIf="!conteudos.length">Este usuário não possui postagens ou comentários.</p>
+    <ul class="conteudos">
+      <li *ngFor="let conteudo of conteudos">
+        <div>
+          <small>{{ conteudo.tipo === 'postagem' ? 'Postagem' : 'Comentário' }} · {{ conteudo.data | date:'dd/MM/yyyy HH:mm' }}</small>
+          <p>{{ conteudo.texto }}</p>
+          <a [routerLink]="['/postagens', conteudo.postagemId]">Ver postagem</a>
+        </div>
+        <button type="button" class="perigo" (click)="excluirConteudo(conteudo)" [disabled]="ocupado">Excluir</button>
+      </li>
+    </ul>
+  </section>
+</main>

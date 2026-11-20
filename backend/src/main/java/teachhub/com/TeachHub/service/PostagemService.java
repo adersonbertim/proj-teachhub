@@ -6,6 +6,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import teachhub.com.TeachHub.model.midia.MidiaRepositoy;
 import teachhub.com.TeachHub.config.AService;
 import teachhub.com.TeachHub.model.favorito.FavoritoRepository;
 import teachhub.com.TeachHub.model.like.LikeRepository;
@@ -37,19 +40,22 @@ public class PostagemService extends AService<Postagem, PostagemRepository> {
     private final LikeRepository likeRepository;
     private final ComentariosService comentariosService;
     private final EmailService emailService;
+    private final MidiaRepositoy midiaRepository;
 
     public PostagemService(PostagemRepository repository,
                            FavoritoRepository favoritoRepository,
                            TagRepository tagRepository,
                            LikeRepository likeRepository,
                            ComentariosService comentariosService,
-                           EmailService emailService) {
+                           EmailService emailService,
+                           MidiaRepositoy midiaRepository) {
         super(repository);
         this.favoritoRepository = favoritoRepository;
         this.tagRepository = tagRepository;
         this.likeRepository = likeRepository;
         this.comentariosService = comentariosService;
         this.emailService = emailService;
+        this.midiaRepository = midiaRepository;
     }
 
     @Override
@@ -156,10 +162,15 @@ public class PostagemService extends AService<Postagem, PostagemRepository> {
             throw new AccessDeniedException("Você não tem permissão para excluir essa postagem");
         }
         apagarPostagem(postagem);
-        favoritoRepository.deleteByPostagem(postagem);
-        repository.delete(postagem);
-        emailService.enviarEmailPostagemExcluida(postagem.getAutor().getEmail(),
-                postagem.getAutor().getNome(), postagem.getTitulo());
+        String email = postagem.getAutor().getEmail();
+        String nome = postagem.getAutor().getNome();
+        String titulo = postagem.getTitulo();
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                emailService.enviarEmailPostagemExcluida(email, nome, titulo);
+            }
+        });
     }
 
     @Transactional
@@ -170,6 +181,7 @@ public class PostagemService extends AService<Postagem, PostagemRepository> {
     }
 
     private void apagarPostagem(Postagem postagem) {
+        midiaRepository.deleteByPostagem(postagem);
         favoritoRepository.deleteByPostagem(postagem);
         likeRepository.deleteByPostagem(postagem);
         comentariosService.apagarTodosDaPostagem(postagem);
