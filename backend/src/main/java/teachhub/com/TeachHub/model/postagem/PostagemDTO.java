@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import teachhub.com.TeachHub.model.tag.Tag;
 import teachhub.com.TeachHub.model.usuarios.UsuarioDTO;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 
@@ -28,8 +29,11 @@ public class PostagemDTO {
     private int nota;
     private int likes;
     private int deslikes;
+    private Boolean curtido;
+    private Boolean isFavorita;
     private String materia;
     private String resumo;
+    private LocalDateTime dataCriacao;
 
 
     private UsuarioDTO usuarioDTO;
@@ -40,7 +44,7 @@ public class PostagemDTO {
             return null;
         }
         return PostagemDTO.builder()
-                .autor(postagem.getAutor().getNome()) // ou getEmail()
+                .autor(postagem.getAutor().getNome())
                 .idPostagem(postagem.getId())
                 .titulo(postagem.getTitulo())
                 .descricao(postagem.getTexto())
@@ -55,6 +59,7 @@ public class PostagemDTO {
                 .nota(postagem.getNota())
                 .materia(postagem.getMateria())
                 .resumo(gerarResumo(postagem.getTexto()))
+                .dataCriacao(postagem.getDataCriacao())
                 .usuarioDTO(UsuarioDTO.fromEntity(postagem.getAutor()))
                 .build();
     }

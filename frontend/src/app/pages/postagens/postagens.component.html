@@ -1,9 +1,17 @@
 <div class="filter-header">
-<mat-chip-listbox aria-label="Filtros de postagem" [value]="filtro" (change)="mudarFiltro($event)">
-  <mat-chip-option value="recentes">Recentes</mat-chip-option>
-  <mat-chip-option value="emAlta">Em alta</mat-chip-option>
-  <mat-chip-option value="minhas">Minhas Postagens</mat-chip-option>
-</mat-chip-listbox>
+<div class="filtros">
+  <mat-chip-listbox aria-label="Filtros de postagem" [value]="filtro" (change)="mudarFiltro($event)">
+    <mat-chip-option value="recentes">Recentes</mat-chip-option>
+    <mat-chip-option value="emAlta">Em alta</mat-chip-option>
+    <mat-chip-option value="minhas">Minhas Postagens</mat-chip-option>
+  </mat-chip-listbox>
+
+  <mat-chip-listbox class="filtro-tipo" aria-label="Tipo da postagem" [value]="tipo" (change)="mudarTipo($event)">
+    <mat-chip-option value="todos">Todos</mat-chip-option>
+    <mat-chip-option value="conteudo">Conteúdo</mat-chip-option>
+    <mat-chip-option value="tarefa">Tarefa</mat-chip-option>
+  </mat-chip-listbox>
+</div>
 
 <div class="busca">
   <mat-icon class="material-symbols-outlined">search</mat-icon>
@@ -50,7 +58,7 @@
   </mat-card-content>
 
   <mat-card-actions class="post-action">
-    <button mat-button (click)="notaPostagem(post.idPostagem, 'like'); $event.stopPropagation()">
+    <button mat-button class="like-button" [class.active]="post.curtido" (click)="curtirPostagem(post); $event.stopPropagation()">
       <mat-icon class="material-symbols-outlined">thumb_up</mat-icon>
       <span>{{ post.likes }}</span>
     </button>

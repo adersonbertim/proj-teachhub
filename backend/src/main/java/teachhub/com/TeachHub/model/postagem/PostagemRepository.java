@@ -16,12 +16,23 @@ public interface PostagemRepository extends JpaRepository<Postagem, Long> {
     void deleteByAutor(Usuario autor);
 
     @Query("""
+            select p from Postagem p
+            where :tipo = 'todos'
+               or (:tipo = 'conteudo' and p.conteudo = true)
+               or (:tipo = 'tarefa' and p.tarefa = true)
+            """)
+    Page<Postagem> listarPorTipo(@Param("tipo") String tipo, Pageable pageable);
+
+    @Query("""
             select distinct p from Postagem p
             left join p.tags t
-            where lower(p.titulo) like concat('%', lower(:termo), '%')
-               or lower(t.nome) = lower(:termo)
+            where (lower(p.titulo) like concat('%', lower(:termo), '%')
+                   or lower(t.nome) = lower(:termo))
+              and (:tipo = 'todos'
+                   or (:tipo = 'conteudo' and p.conteudo = true)
+                   or (:tipo = 'tarefa' and p.tarefa = true))
             """)
-    Page<Postagem> buscarPorTituloOuTag(@Param("termo") String termo, Pageable pageable);
+    Page<Postagem> buscarPorTituloOuTag(@Param("termo") String termo, @Param("tipo") String tipo, Pageable pageable);
 
     @Query(
             value = """
@@ -52,10 +63,18 @@ public interface PostagemRepository extends JpaRepository<Postagem, Long> {
     @Query(value = """
         SELECT p FROM Postagem p
         LEFT JOIN Like l ON l.postagem = p
+        WHERE :tipo = 'todos'
+           OR (:tipo = 'conteudo' AND p.conteudo = true)
+           OR (:tipo = 'tarefa' AND p.tarefa = true)
         GROUP BY p
         ORDER BY COUNT(l) DESC, p.dataCriacao DESC
         """,
-            countQuery = "SELECT COUNT(p) FROM Postagem p")
-    Page<Postagem> listarEmAlta(Pageable pageable);
+            countQuery = """
+        SELECT COUNT(p) FROM Postagem p
+        WHERE :tipo = 'todos'
+           OR (:tipo = 'conteudo' AND p.conteudo = true)
+           OR (:tipo = 'tarefa' AND p.tarefa = true)
+        """)
+    Page<Postagem> listarEmAlta(@Param("tipo") String tipo, Pageable pageable);
 
 }

@@ -61,6 +61,12 @@ export const routes: Routes = [
                 title: 'Criar postagem | TeachHub',
                 loadComponent: () => import('./pages/postagens/criar-postagem/criar-postagem.component').then(m => m.CriarPostagemComponent)
             },
+            {
+                path: 'editar-postagem/:id',
+                canActivate: [authGuard],
+                title: 'Editar postagem | TeachHub',
+                loadComponent: () => import('./pages/postagens/criar-postagem/criar-postagem.component').then(m => m.CriarPostagemComponent)
+            },
 
             {
                 path: 'cursos',

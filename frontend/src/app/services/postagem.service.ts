@@ -30,6 +30,10 @@ export class PostagemService {
     return this.http.post<ApiResponse<PostagemDTO>>('http://localhost:8080/feed/criar', dto);
   }
 
+  editarPostagem(id: number, dto: PostagemRequestDTO): Observable<ApiResponse<PostagemDTO>> {
+    return this.http.put<ApiResponse<PostagemDTO>>(`http://localhost:8080/feed/postagens/${id}`, dto);
+  }
+
   adicionarPostagens(novaPostagem: PostagemDTO) {
     this.postagens = [novaPostagem, ...this.postagens];
     this.postagensSubject.next(this.postagens);
@@ -42,17 +46,17 @@ export class PostagemService {
     );
   }
 
-  listarFeed(page: number, size: number): Observable<ApiResponse<Pagina<PostagemDTO>>> {
+  listarFeed(page: number, size: number, tipo = 'todos'): Observable<ApiResponse<Pagina<PostagemDTO>>> {
     return this.http.get<ApiResponse<Pagina<PostagemDTO>>>(
       'http://localhost:8080/feed/listar-feed',
-      { params: { page, size } },
+      { params: { page, size, tipo } },
     );
   }
 
-  listarEmAlta(page: number, size: number): Observable<ApiResponse<Pagina<PostagemDTO>>> {
+  listarEmAlta(page: number, size: number, tipo = 'todos'): Observable<ApiResponse<Pagina<PostagemDTO>>> {
   return this.http.get<ApiResponse<Pagina<PostagemDTO>>>(
     'http://localhost:8080/feed/em-alta',
-    { params: { page, size } },
+    { params: { page, size, tipo } },
   );
 }
 
@@ -64,10 +68,11 @@ listarMinhas(): Observable<ApiResponse<PostagemDTO[]>> {
     termo: string,
     page: number,
     size: number,
+    tipo = 'todos',
   ): Observable<ApiResponse<Pagina<PostagemDTO>>> {
     return this.http.get<ApiResponse<Pagina<PostagemDTO>>>(
       'http://localhost:8080/feed/buscar',
-      { params: { termo, page, size } },
+      { params: { termo, page, size, tipo } },
     );
   }
 

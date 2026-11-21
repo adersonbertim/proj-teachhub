@@ -211,6 +211,31 @@
     gap: 12px;
     padding: 0 4px;
 
+    .busca-perfil {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 4px 0 14px;
+      border-radius: 12px;
+      background-color: var(--bg-card, #fff);
+      border: 1px solid var(--card-border, rgba(0, 0, 0, 0.12));
+
+      mat-icon {
+        opacity: 0.6;
+      }
+
+      input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: var(--text-main);
+        font: inherit;
+      }
+    }
+
     .secao-titulo {
       display: flex;
       align-items: center;
@@ -273,6 +298,17 @@
               font-size: 0.75rem;
               color: var(--text-main);
               opacity: 0.55;
+            }
+          }
+
+          .btn-editar-postagem {
+            flex-shrink: 0;
+            color: var(--text-main);
+            opacity: 0.5;
+
+            &:hover {
+              color: var(--primary, #1976d2);
+              opacity: 1;
             }
           }
 

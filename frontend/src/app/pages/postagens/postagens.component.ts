@@ -27,6 +27,7 @@ export class PostagensComponent implements OnInit {
   postagensExibidas: PostagemDTO[] = [];
   postagens: PostagemDTO[] = [];
   filtro: 'recentes' | 'emAlta' | 'minhas' = 'recentes';
+  tipo: 'todos' | 'conteudo' | 'tarefa' = 'todos';
   erroFeed = '';
   esperaBusca?: ReturnType<typeof setTimeout>;
 
@@ -77,16 +78,21 @@ resumoTexto(html: string): string {
     .trim();
 }
 
-  notaPostagem(id: number, tipo: 'like' | 'dislike') {
-    const postagem = this.postagens.find(post => post.idPostagem === id);
-    if (!postagem) return;
-
-    if (tipo === 'like') {
-      postagem.likes = (postagem.likes || 0) + 1;
-    } else {
-      postagem.dislikes = (postagem.dislikes || 0) + 1;
-    }
+curtirPostagem(post: PostagemDTO) {
+  if (!localStorage.getItem('teachhub_token')) {
+    Swal.fire({ title: 'Entre na sua conta', text: 'Faça login para curtir postagens.', icon: 'info', confirmButtonText: 'OK' });
+    return;
   }
+  this.postagemService.estadoLikePostagem(post.idPostagem).subscribe({
+    next: (res) => {
+      post.likes = res.data.qtdLikes;
+      post.curtido = res.data.curtidoPeloUsuario;
+    },
+    error: (err) => {
+      if (err.status !== 401) Swal.fire('Erro', err.error?.message || 'Não foi possível curtir a postagem.', 'error');
+    }
+  });
+}
 
   detalhesPostagens(id: number) {
     this.router.navigate(['/postagens', id]);
@@ -119,9 +125,10 @@ pesquisar() {
     this.postagemService.listarMinhas().subscribe({
       next: (res) => {
         const inicio = this.pageIndex * this.pageSize;
-        this.postagens = res.data;
-        this.postagensExibidas = res.data.slice(inicio, inicio + this.pageSize);
-        this.totalPostagens = res.data.length;
+        const minhas = res.data.filter(p => this.tipo === 'todos' || (this.tipo === 'conteudo' ? p.conteudo : p.tarefa));
+        this.postagens = minhas;
+        this.postagensExibidas = minhas.slice(inicio, inicio + this.pageSize);
+        this.totalPostagens = minhas.length;
         this.carregandoFeed = false;
       },
       error: () => {
@@ -135,11 +142,11 @@ pesquisar() {
     return;
   }
 
-  let requisicao = this.postagemService.listarFeed(this.pageIndex, this.pageSize);
+  let requisicao = this.postagemService.listarFeed(this.pageIndex, this.pageSize, this.tipo);
   if (termo) {
-    requisicao = this.postagemService.buscarPostagens(termo, this.pageIndex, this.pageSize);
+    requisicao = this.postagemService.buscarPostagens(termo, this.pageIndex, this.pageSize, this.tipo);
   } else if (this.filtro === 'emAlta') {
-    requisicao = this.postagemService.listarEmAlta(this.pageIndex, this.pageSize);
+    requisicao = this.postagemService.listarEmAlta(this.pageIndex, this.pageSize, this.tipo);
   }
 
   requisicao.subscribe({
@@ -176,5 +183,13 @@ pesquisar() {
   this.carregarPagina();
 }
 
-
+  mudarTipo(evento: MatChipListboxChange) {
+    if (!evento.value) {
+      evento.source.value = this.tipo;
+      return;
+    }
+    this.tipo = evento.value;
+    this.pageIndex = 0;
+    this.carregarPagina();
+  }
 }

@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { MaterialModule } from '../../../material-module';
 import { PerfilService } from '../../../services/perfil.service';
@@ -11,7 +12,7 @@ import { FavoritoService } from '../../../services/favorito.service';
 
 @Component({
   selector: 'app-perfil-visitante',
-  imports: [CommonModule, MaterialModule, RouterLink],
+  imports: [CommonModule, FormsModule, MaterialModule, RouterLink],
   templateUrl: './perfil-visitante.component.html',
   styleUrl: './perfil-visitante.component.scss'
 })
@@ -20,6 +21,7 @@ export class PerfilVisitanteComponent implements OnInit {
   carregando = true;
   erro = false;
   favoritos: FavoritoDTO[] = [];
+  busca = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -70,6 +72,25 @@ export class PerfilVisitanteComponent implements OnInit {
 
   editarPerfil() {
     this.router.navigate(['/perfil/config']);
+  }
+
+  editarPostagem(id: number) {
+    this.router.navigate(['/editar-postagem', id]);
+  }
+
+  get postagensFiltradas() {
+    const termo = this.termoBusca();
+    return (this.perfil?.postagens || []).filter(p =>
+      p.titulo.toLowerCase().includes(termo) || p.tags?.some(tag => tag.includes(termo)));
+  }
+
+  get favoritosFiltrados() {
+    const termo = this.termoBusca();
+    return this.favoritos.filter(f => f.tituloPostagem.toLowerCase().includes(termo));
+  }
+
+  private termoBusca() {
+    return this.busca.trim().replace(/^#/, '').toLowerCase();
   }
 
   excluirPostagem(id: number) {

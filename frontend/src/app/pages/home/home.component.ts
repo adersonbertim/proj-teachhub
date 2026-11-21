@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { MaterialModule } from '../../material-module';
 import { AuthService } from '../../core/services/auth/auth.service';
+import { TutorialService } from '../../services/tutorial.service';
 
 @Component({
   selector: 'app-home',
@@ -12,15 +13,16 @@ import { AuthService } from '../../core/services/auth/auth.service';
 })
 export class HomeComponent implements OnInit {
   title= 'Pagina Inicial';
-  constructor(private router : Router, private authService: AuthService){}
+ constructor(private router : Router, private authService: AuthService, private tutorialService: TutorialService){}
 
   get administrador(): boolean {
     return this.authService.isAdmin();
   }
 
   ngOnInit(): void {
-    this.authService.sincronizarPermissao().subscribe({ error: () => {
-      // Não exibe o card administrativo quando a permissão não pode ser confirmada.
+    this.tutorialService.iniciarSePendente();
+    this.authService.sincronizarPermissao().subscribe({ error: () => {  
+
     } });
   }
 

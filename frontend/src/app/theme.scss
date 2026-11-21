@@ -33,3 +33,41 @@ $teachhub-theme-dark: mat.m2-define-dark-theme((
 // 4. Aplicar o tema base
 
 @include mat.all-component-themes($teachhub-theme-light);
+.driver-popover.teachhub-tour {
+  border-radius: 14px;
+  font-family: inherit;
+
+  .driver-popover-title {
+    font-size: 1.05rem;
+  }
+
+  .driver-popover-navigation-btns button {
+    padding: 6px 14px;
+    border-radius: 999px;
+    text-shadow: none;
+  }
+
+  .driver-popover-next-btn {
+    color: #fff;
+    background-color: #1976d2;
+    border-color: #1976d2;
+  }
+}
+
+body.dark-theme .driver-popover.teachhub-tour {
+  color: #e6e6e6;
+  background-color: #2b2b2b;
+
+  .driver-popover-title,
+  .driver-popover-description,
+  .driver-popover-progress-text {
+    color: #e6e6e6;
+  }
+
+  .driver-popover-close-btn {
+    color: #bbbbbb;
+  }
+  .driver-popover-arrow {
+    display: none;
+  }
+}

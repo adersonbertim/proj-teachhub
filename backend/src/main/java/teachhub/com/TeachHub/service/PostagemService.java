@@ -69,19 +69,39 @@ public class PostagemService extends AService<Postagem, PostagemRepository> {
 
     @Transactional
     public Postagem criarPostagem(PostagemDTO.PostagemRequestDTO dto, Usuario usuario) {
+        Postagem postagem = new Postagem();
+        postagem.setDataCriacao(LocalDateTime.now());
+        postagem.setAutor(usuario);
+        preencherPostagem(postagem, dto);
+
+        Postagem salva = repository.save(postagem);
+        emailService.enviarEmailPostagemCriada(usuario.getEmail(), usuario.getNome(), salva.getTitulo());
+        return salva;
+    }
+
+    @Transactional
+    public Postagem editarPostagem(Long id, PostagemDTO.PostagemRequestDTO dto, Usuario usuarioLogado) {
+        Postagem postagem = repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Postagem não encontrada"));
+
+        if (!postagem.getAutor().getId().equals(usuarioLogado.getId())) {
+            throw new AccessDeniedException("Você não tem permissão para editar essa postagem");
+        }
+        preencherPostagem(postagem, dto);
+        return repository.save(postagem);
+    }
+
+    private void preencherPostagem(Postagem postagem, PostagemDTO.PostagemRequestDTO dto) {
         if (dto.conteudo() == dto.tarefa()) {
             throw new IllegalArgumentException("Selecione Conteúdo ou Tarefa.");
         }
-        Postagem postagem = new Postagem();
         postagem.setTitulo(dto.titulo());
         postagem.setTexto(dto.texto());
         postagem.setCategoria(dto.categoria());
-        postagem.setDataCriacao(LocalDateTime.now());
-        postagem.setDataAtualizacao(LocalDateTime.now());
-        postagem.setAutor(usuario);
-
         postagem.setConteudo(dto.conteudo());
         postagem.setTarefa(dto.tarefa());
+        postagem.setDataAtualizacao(LocalDateTime.now());
+
         String textoResumo = extrairTexto(postagem.getTexto()).replaceAll("\\s+", " ").trim();
         postagem.setResumo(textoResumo.length() > 150 ? textoResumo.substring(0, 147) + "..." : textoResumo);
 
@@ -92,9 +112,6 @@ public class PostagemService extends AService<Postagem, PostagemRepository> {
             tags.add(tag);
         }
         postagem.setTags(tags);
-        Postagem salva = repository.save(postagem);
-        emailService.enviarEmailPostagemCriada(usuario.getEmail(), usuario.getNome(), salva.getTitulo());
-        return salva;
     }
 
     private String extrairTexto(String html) {
@@ -132,25 +149,34 @@ public class PostagemService extends AService<Postagem, PostagemRepository> {
     }
 
     @Transactional(readOnly = true)
-    public Page<PostagemDTO> listarTodas(Pageable pageable) {
-        return repository.findAll(pageable).map(PostagemDTO::fromEntity);
+    public Page<PostagemDTO> listarTodas(String tipo, Pageable pageable, Usuario usuarioLogado) {
+        return repository.listarPorTipo(tipoValido(tipo), pageable).map(p -> paraCard(p, usuarioLogado));
     }
 
     @Transactional(readOnly = true)
-    public Page<PostagemDTO> buscar(String termo, Pageable pageable) {
+    public Page<PostagemDTO> buscar(String termo, String tipo, Pageable pageable, Usuario usuarioLogado) {
         String consulta = termo == null ? "" : termo.trim().replaceAll("^#+", "").trim();
         if (consulta.isBlank()) {
             throw new IllegalArgumentException("Informe um termo para pesquisar.");
         }
-        return repository.buscarPorTituloOuTag(consulta.toLowerCase(Locale.ROOT), pageable)
-                .map(PostagemDTO::fromEntity);
+        return repository.buscarPorTituloOuTag(consulta.toLowerCase(Locale.ROOT), tipoValido(tipo), pageable)
+                .map(p -> paraCard(p, usuarioLogado));
     }
 
     @Transactional(readOnly = true)
     public List<PostagemDTO> listarMinhas(Usuario autor) {
         return repository.findByAutor(autor).stream()
-                .map(PostagemDTO::fromEntity)
+                .map(p -> paraCard(p, autor))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PostagemDTO> listarEmAlta(String tipo, Pageable pageable, Usuario usuarioLogado) {
+        return repository.listarEmAlta(tipoValido(tipo), pageable).map(p -> paraCard(p, usuarioLogado));
+    }
+
+    private String tipoValido(String tipo) {
+        return "conteudo".equals(tipo) || "tarefa".equals(tipo) ? tipo : "todos";
     }
 
     @Transactional
@@ -199,8 +225,13 @@ public class PostagemService extends AService<Postagem, PostagemRepository> {
                 .map(PostagemDTO::fromEntity);
     }
 
-    @Transactional(readOnly = true)
-    public Page<PostagemDTO> listarEmAlta(Pageable pageable) {
-        return repository.listarEmAlta(pageable).map(PostagemDTO::fromEntity);
+    private PostagemDTO paraCard(Postagem postagem, Usuario usuarioLogado) {
+        PostagemDTO dto = PostagemDTO.fromEntity(postagem);
+        dto.setLikes((int) likeRepository.countByPostagem(postagem));
+        dto.setCurtido(usuarioLogado != null
+                && likeRepository.findByUsuarioAndPostagem(usuarioLogado, postagem).isPresent());
+        dto.setIsFavorita(usuarioLogado != null
+                && favoritoRepository.existsByUsuarioIdAndPostagemId(usuarioLogado.getId(), postagem.getId()));
+        return dto;
     }
 }

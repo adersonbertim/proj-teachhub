@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth/auth.service';
 import { Router, RouterLink } from '@angular/router';
 import { MaterialModule } from '../../../material-module';
+import { firstValueFrom } from 'rxjs';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-login',
@@ -54,6 +56,56 @@ login() {
   });
 }
   
+  esqueciSenha() {
+    Swal.fire({
+      title: 'Esqueci minha senha',
+      text: 'Digite o e-mail da sua conta. Vamos enviar um código para você criar uma nova senha.',
+      input: 'email',
+      inputValue: this.loginData.email,
+      inputPlaceholder: 'exemplo@email.com',
+      validationMessage: 'Informe um e-mail válido',
+      showCancelButton: true,
+      confirmButtonText: 'Enviar código',
+      confirmButtonColor: '#1976d2',
+      cancelButtonText: 'Cancelar',
+      showLoaderOnConfirm: true,
+      preConfirm: (email: string) => firstValueFrom(this.authService.esqueciSenha(email))
+        .then(() => email.trim())
+        .catch((err) => Swal.showValidationMessage(err.error?.message || 'Não foi possível enviar o código.')),
+    }).then((resultado) => {
+      if (resultado.isConfirmed) this.informarCodigo(resultado.value);
+    });
+  }
+
+  private informarCodigo(email: string) {
+    Swal.fire({
+      title: 'Verifique seu e-mail',
+      html: 'Se o e-mail estiver cadastrado, você vai receber um código de 6 números (ele vale por 15 minutos).'
+        + '<input id="codigo" class="swal2-input" placeholder="Código" maxlength="6" inputmode="numeric">'
+        + '<input id="novaSenha" class="swal2-input" type="password" placeholder="Nova senha">',
+      showCancelButton: true,
+      confirmButtonText: 'Salvar nova senha',
+      confirmButtonColor: '#1976d2',
+      cancelButtonText: 'Cancelar',
+      showLoaderOnConfirm: true,
+      preConfirm: () => {
+        const codigo = (document.getElementById('codigo') as HTMLInputElement).value.trim();
+        const novaSenha = (document.getElementById('novaSenha') as HTMLInputElement).value;
+        if (!codigo || novaSenha.length < 6) {
+          Swal.showValidationMessage('Informe o código e uma senha com pelo menos 6 caracteres.');
+          return false;
+        }
+        return firstValueFrom(this.authService.redefinirSenha(email, codigo, novaSenha))
+          .catch((err) => Swal.showValidationMessage(err.error?.message || 'Não foi possível alterar a senha.'));
+      },
+    }).then((resultado) => {
+      if (!resultado.isConfirmed) return;
+      this.loginData.email = email;
+      this.loginData.senha = '';
+      Swal.fire('Senha alterada!', 'Agora entre com a sua nova senha.', 'success');
+    });
+  }
+
    ngAfterViewInit() {
     if (!isPlatformBrowser(this.platformId)) return;
 

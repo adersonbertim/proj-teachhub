@@ -21,6 +21,8 @@
     <mat-error>Informe a senha</mat-error>
   </mat-form-field>
 
+  <button type="button" class="esqueci-senha" (click)="esqueciSenha()">Esqueci minha senha</button>
+
   <p class="error-text" *ngIf="errorMessage">
     <mat-icon>error_outline</mat-icon>
     {{ errorMessage }}

@@ -6,7 +6,7 @@ import Swal from 'sweetalert2';
 import { AuthService } from '../../core/services/auth/auth.service';
 import { MaterialModule } from '../../material-module';
 import { PerfilService } from '../../services/perfil.service';
-
+import { TutorialService } from '../../services/tutorial.service';
 
 
 
@@ -25,11 +25,12 @@ export class HeaderComponent implements OnInit {
   nomeUsuario = 'Meu perfil';
   imagemPerfil = 'default-avatar.svg';
 
-  constructor(
-    private router: Router,
-    private perfilService: PerfilService,
-    private authService: AuthService
-  ) {}
+constructor(
+  private router: Router,
+  private perfilService: PerfilService,
+  private authService: AuthService,
+  public tutorialService: TutorialService
+) {}
 
   get logado(): boolean {
     return isPlatformBrowser(this.platformId) && !!localStorage.getItem('teachhub_token');

@@ -116,15 +116,22 @@
     <mat-divider></mat-divider>
 
 <div class="perfil-conteudos">
+  <div class="busca-perfil">
+    <mat-icon class="material-symbols-outlined">search</mat-icon>
+    <input type="text" [(ngModel)]="busca" placeholder="Buscar por título ou #tag" aria-label="Buscar postagens do perfil">
+    <button mat-icon-button *ngIf="busca" (click)="busca = ''" aria-label="Limpar busca">
+      <mat-icon class="material-symbols-outlined">close</mat-icon>
+    </button>
+  </div>
+
   <mat-tab-group animationDuration="200ms">
     <mat-tab label="Conteúdos">
 
       <div class="conteudos-container">
         <div
           class="conteudos-lista"
-          *ngIf="perfil.postagens && perfil.postagens.length > 0">
-          <p></p>
-          <mat-card class="conteudo-item" appearance="outlined" *ngFor="let conteudo of perfil.postagens" [routerLink]="['/postagens', conteudo.idPostagem]">
+          *ngIf="postagensFiltradas.length > 0">
+          <mat-card class="conteudo-item" appearance="outlined" *ngFor="let conteudo of postagensFiltradas" [routerLink]="['/postagens', conteudo.idPostagem]">
 
             <mat-card-content>
               <mat-icon class="material-symbols-outlined">
@@ -143,6 +150,17 @@
 
               <button
                 mat-icon-button
+                class="btn-editar-postagem"
+                *ngIf="perfil.souDono"
+                (click)="editarPostagem(conteudo.idPostagem); $event.stopPropagation()"
+                aria-label="Editar postagem">
+                <mat-icon class="material-symbols-outlined">
+                  edit
+                </mat-icon>
+              </button>
+
+              <button
+                mat-icon-button
                 class="btn-excluir"
                 *ngIf="perfil.souDono"
                 (click)="excluirPostagem(conteudo.idPostagem); $event.stopPropagation()"
@@ -157,15 +175,15 @@
         </div>
         <div
           class="sem-conteudo"
-          *ngIf="!perfil.postagens || perfil.postagens.length === 0">
+          *ngIf="postagensFiltradas.length === 0">
           <mat-icon class="material-symbols-outlined">
-            inbox
+            {{ busca ? 'search_off' : 'inbox' }}
           </mat-icon>
 
-          <p>Nenhum conteúdo publicado ainda</p>
+          <p>{{ busca ? 'Nenhuma postagem encontrada' : 'Nenhum conteúdo publicado ainda' }}</p>
 
           <span class="subtle-text">
-            Volte em breve para novidades
+            {{ busca ? 'Tente buscar por outro título ou tag' : 'Volte em breve para novidades' }}
           </span>
         </div>
       </div>
@@ -174,8 +192,8 @@
     <mat-tab label="Favoritos" *ngIf="perfil.souDono">
 
       <div class="favoritos-container">
-        <div class="conteudos-lista" *ngIf="favoritos && favoritos.length > 0">
-          <mat-card class="conteudo-item" appearance="outlined" *ngFor="let favorito of favoritos" [routerLink]="['/postagens', favorito.idPostagem]">
+        <div class="conteudos-lista" *ngIf="favoritosFiltrados.length > 0">
+          <mat-card class="conteudo-item" appearance="outlined" *ngFor="let favorito of favoritosFiltrados" [routerLink]="['/postagens', favorito.idPostagem]">
   <mat-card-content>
     <mat-icon class="material-symbols-outlined">star</mat-icon>
 
@@ -196,15 +214,15 @@
         </div>
         <div
           class="sem-conteudo"
-          *ngIf="!favoritos || favoritos.length === 0">
+          *ngIf="favoritosFiltrados.length === 0">
           <mat-icon class="material-symbols-outlined">
-            star_border
+            {{ busca ? 'search_off' : 'star_border' }}
           </mat-icon>
 
-          <p>Nenhum favorito ainda</p>
+          <p>{{ busca ? 'Nenhum favorito encontrado' : 'Nenhum favorito ainda' }}</p>
 
           <span class="subtle-text">
-            As postagens que você favoritar aparecerão aqui
+            {{ busca ? 'Tente buscar por outro título' : 'As postagens que você favoritar aparecerão aqui' }}
           </span>
         </div>
       </div>

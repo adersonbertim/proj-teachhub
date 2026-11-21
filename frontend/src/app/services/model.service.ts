@@ -25,6 +25,7 @@ export interface PostagemDTO {
   nota: boolean;
   likes: number;
   dislikes: number;
+  curtido?: boolean;
   materia: string;
   resumo: string;
   dataCriacao: string | number | Date;

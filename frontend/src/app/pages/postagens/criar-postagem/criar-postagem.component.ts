@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MaterialModule } from '../../../material-module';
@@ -36,10 +36,12 @@ tamanhosImagem = [
   { rotulo: 'Original', largura: '' },
 ];  
 imagemInput!: HTMLInputElement;
+idEdicao: number | null = null;
 
   constructor(
     private postagemService: PostagemService,
     private router: Router,
+    private route: ActivatedRoute,
     private location: Location,
   ) {}
 
@@ -71,6 +73,28 @@ imagemInput!: HTMLInputElement;
       this.quill.on('selection-change', (range) => {
         if (!range) this.imagemSelecionada = null;
       });
+
+    const id = this.route.snapshot.paramMap.get('id');
+    if (id) this.carregarPostagem(Number(id));
+  }
+
+  private carregarPostagem(id: number) {
+    this.idEdicao = id;
+    this.postagemService.getPostagemById(id).subscribe({
+      next: (res) => {
+        const post = res.data;
+        this.titulo = post.titulo;
+        this.categoria = post.categoria;
+        this.conteudo = post.conteudo;
+        this.tarefa = post.tarefa;
+        this.tags = post.tags.map(tag => '#' + tag).join(' ');
+        this.quill.clipboard.dangerouslyPasteHTML(post.descricao || '');
+      },
+      error: () => {
+        Swal.fire('Erro', 'Não foi possível carregar a postagem.', 'error');
+        this.router.navigate(['/perfil']);
+      }
+    });
   }
 
   redimensionarImagem(largura: string) {
@@ -171,7 +195,7 @@ private validarTags(): boolean {
   return valido;
 }
 
-  criarPostagem() {
+  salvarPostagem() {
   if (this.salvando) return;
  const textoVazio = this.quill.getText().trim() === '' && !this.quill.root.querySelector('img');
   let faltando = '';
@@ -197,6 +221,22 @@ private validarTags(): boolean {
 
   this.salvando = true;
   this.erroEnvio = '';
+
+  if (this.idEdicao) {
+    this.postagemService.editarPostagem(this.idEdicao, dto).subscribe({
+      next: () => {
+        Swal.fire({ toast: true, position: 'bottom-end', icon: 'success', title: 'Postagem atualizada!', showConfirmButton: false, timer: 2500 });
+        this.router.navigate(['/postagens', this.idEdicao]);
+      },
+      error: (err) => {
+        this.salvando = false;
+        this.erroEnvio = err.error?.message || 'Não foi possível salvar a postagem.';
+        Swal.fire('Erro', this.erroEnvio, 'error');
+      },
+    });
+    return;
+  }
+
   this.postagemService.criarPostagem(dto).subscribe({
     next: (res) => {
       this.postagemService.adicionarPostagens(res.data);
@@ -210,6 +250,10 @@ private validarTags(): boolean {
     });
   }
     voltar() {
+    if (this.idEdicao) {
+      this.router.navigate(['/postagens', this.idEdicao]);
+      return;
+    }
     if(window.history.length < 1){
       this.location.back()
     }else{

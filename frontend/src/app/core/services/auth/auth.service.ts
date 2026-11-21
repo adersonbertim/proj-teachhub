@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, finalize, map, of, shareReplay, tap, throwError } from 'rxjs';
 import { ApiResponse } from '../../../services/model.service';
+import { TutorialService } from '../../../services/tutorial.service';
 
 @Injectable({
   providedIn: 'root'
@@ -13,6 +14,14 @@ export class AuthService {
     return this.http.post(`${this.API_URL}/register`, userData);
   }
 
+  esqueciSenha(email: string): Observable<ApiResponse<void>> {
+    return this.http.post<ApiResponse<void>>(`${this.API_URL}/esqueci-senha`, { email });
+  }
+
+  redefinirSenha(email: string, codigo: string, novaSenha: string): Observable<ApiResponse<void>> {
+    return this.http.post<ApiResponse<void>>(`${this.API_URL}/redefinir-senha`, { email, codigo, novaSenha });
+  }
+
   private readonly API_URL = 'http://localhost:8080/auth';
 
   private platformId = inject(PLATFORM_ID);
@@ -20,7 +29,7 @@ export class AuthService {
   private tokenVerificado: string | null = null;
   private consultaEmAndamento?: { token: string; resultado: Observable<boolean> };
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private tutorialService: TutorialService) { }
 
   isAdmin(): boolean {
     if (!isPlatformBrowser(this.platformId)) return false;
@@ -41,7 +50,7 @@ export class AuthService {
 
     const resultado: Observable<boolean> = this.http.get<ApiResponse<{ role: string }>>(`${this.API_URL}/me`).pipe(
       map(res => {
-        // Uma resposta de outra sessão não deve restaurar permissões após logout ou troca de conta.
+        
         if (localStorage.getItem('teachhub_token') !== token) return false;
         const role = res.data.role.toLowerCase();
         this.tokenVerificado = token;
@@ -74,6 +83,7 @@ export class AuthService {
       localStorage.setItem('teachhub_role', role);
       this.tokenVerificado = res.data.token;
       this.roleAtual.set(role);
+      this.tutorialService.verificarContaNova(res.data.id, res.data.dataCadastro);
     }
   }
 

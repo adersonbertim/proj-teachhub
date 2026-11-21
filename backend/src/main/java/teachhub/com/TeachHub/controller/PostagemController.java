@@ -37,25 +37,48 @@ public class PostagemController extends AController<Postagem, PostagemDTO, Long,
 
     @PostMapping("/criar")
     public ResponseEntity<ApiResponse<PostagemDTO>> criar (
-        @RequestBody @Valid PostagemDTO.PostagemRequestDTO dto,
-                @AuthenticationPrincipal Usuario usuarioLogado) {
+            @RequestBody @Valid PostagemDTO.PostagemRequestDTO dto,
+            @AuthenticationPrincipal Usuario usuarioLogado) {
         Postagem postagem = service.criarPostagem(dto, usuarioLogado);
+        return ResponseEntity.ok(ApiResponse.success(PostagemDTO.fromEntity(postagem)));
+    }
+
+    @PutMapping("/postagens/{id}")
+    public ResponseEntity<ApiResponse<PostagemDTO>> editar(
+            @PathVariable Long id,
+            @RequestBody @Valid PostagemDTO.PostagemRequestDTO dto,
+            @AuthenticationPrincipal Usuario usuarioLogado) {
+        Postagem postagem = service.editarPostagem(id, dto, usuarioLogado);
         return ResponseEntity.ok(ApiResponse.success(PostagemDTO.fromEntity(postagem)));
     }
 
     @GetMapping("/listar-feed")
     public ResponseEntity<ApiResponse<Page<PostagemDTO>>> listarFeed(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(ApiResponse.success(service.listarTodas(paginacao(page, size))));
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "todos") String tipo,
+            @AuthenticationPrincipal Usuario usuarioLogado) {
+        return ResponseEntity.ok(ApiResponse.success(service.listarTodas(tipo, paginacao(page, size), usuarioLogado)));
     }
 
     @GetMapping("/buscar")
     public ResponseEntity<ApiResponse<Page<PostagemDTO>>> buscar(
             @RequestParam String termo,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(ApiResponse.success(service.buscar(termo, paginacao(page, size))));
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "todos") String tipo,
+            @AuthenticationPrincipal Usuario usuarioLogado) {
+        return ResponseEntity.ok(ApiResponse.success(service.buscar(termo, tipo, paginacao(page, size), usuarioLogado)));
+    }
+
+    @GetMapping("/em-alta")
+    public ResponseEntity<ApiResponse<Page<PostagemDTO>>> listarEmAlta(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "todos") String tipo,
+            @AuthenticationPrincipal Usuario usuarioLogado) {
+        return ResponseEntity.ok(ApiResponse.success(
+                service.listarEmAlta(tipo, PageRequest.of(Math.max(page, 0), Math.max(1, Math.min(size, 100))), usuarioLogado)));
     }
 
 
@@ -99,13 +122,6 @@ public class PostagemController extends AController<Postagem, PostagemDTO, Long,
         return PageRequest.of(paginaSegura, tamanhoSeguro, Sort.by(Sort.Direction.DESC, "dataCriacao"));
     }
 
-    @GetMapping("/em-alta")
-    public ResponseEntity<ApiResponse<Page<PostagemDTO>>> listarEmAlta(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return ResponseEntity.ok(ApiResponse.success(
-                service.listarEmAlta(PageRequest.of(Math.max(page, 0), Math.max(1, Math.min(size, 100))))));
-    }
 
 
 }

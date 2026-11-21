@@ -58,12 +58,25 @@
           <mat-icon class="material-symbols-outlined">manage_accounts</mat-icon>
           <span>Editar perfil</span>
         </button>
+        <button mat-menu-item type="button" [matMenuTriggerFor]="tutorialMenu">
+          <mat-icon class="material-symbols-outlined">help</mat-icon>
+          <span>Refazer tutorial</span>
+        </button>
         <mat-divider></mat-divider>
         <button mat-menu-item type="button" (click)="sair()">
           <mat-icon class="material-symbols-outlined">logout</mat-icon>
           <span>Sair</span>
         </button>
       </mat-menu>
+      <mat-menu #tutorialMenu="matMenu" class="teachhub-profile-menu">
+      
+        @for (tela of tutorialService.telas; track tela.chave) {
+    <button mat-menu-item type="button" (click)="tutorialService.abrir(tela)">
+      <mat-icon class="material-symbols-outlined">{{ tela.icone }}</mat-icon>
+      <span>{{ tela.nome }}</span>
+    </button>
+  }
+</mat-menu>
     }
   </div>
 </mat-toolbar>

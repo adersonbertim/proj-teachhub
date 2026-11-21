@@ -1,6 +1,9 @@
 package teachhub.com.TeachHub.controller;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +28,15 @@ public class AuthController {
     private final GoogleAuthService googleAuthService;
 
     public record SessaoAtualDTO(String role) {}
+
+    public record EsqueciSenhaDTO(
+            @NotBlank(message = "Informe o e-mail") @Email(message = "E-mail inválido") String email) {}
+
+    public record RedefinirSenhaCodigoDTO(
+            @NotBlank(message = "Informe o e-mail") String email,
+            @NotBlank(message = "Informe o código") String codigo,
+            @NotBlank(message = "Informe a nova senha")
+            @Size(min = 6, message = "A senha precisa ter pelo menos 6 caracteres") String novaSenha) {}
 
     @GetMapping("/me")
     public ResponseEntity<ApiResponse<SessaoAtualDTO>> sessaoAtual(@AuthenticationPrincipal Usuario usuario) {
@@ -65,4 +77,15 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.success(LoginResponseDTO.of(user, token)));
     }
 
+    @PostMapping("/esqueci-senha")
+    public ResponseEntity<ApiResponse<Void>> esqueciSenha(@RequestBody @Valid EsqueciSenhaDTO dto) {
+        usuarioService.enviarCodigoRecuperacao(dto.email());
+        return ResponseEntity.ok(ApiResponse.success(null));
+    }
+
+    @PostMapping("/redefinir-senha")
+    public ResponseEntity<ApiResponse<Void>> redefinirSenha(@RequestBody @Valid RedefinirSenhaCodigoDTO dto) {
+        usuarioService.redefinirSenhaComCodigo(dto.email(), dto.codigo(), dto.novaSenha());
+        return ResponseEntity.ok(ApiResponse.success(null));
+    }
 }

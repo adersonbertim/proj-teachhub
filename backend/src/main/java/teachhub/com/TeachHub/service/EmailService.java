@@ -61,6 +61,13 @@ public class EmailService {
                         + "\n\nEquipe TeachHub");
     }
 
+    public void enviarEmailCodigoRecuperacao(String destino, String nome, String codigo) {
+        enviarEmail(destino, "Código para redefinir sua senha no TeachHub",
+                "Olá, " + nome + ". Seu código para redefinir a senha é: " + codigo
+                        + "\n\nEle vale por 15 minutos. Se você não pediu para redefinir a senha, ignore este e-mail."
+                        + "\n\nEquipe TeachHub");
+    }
+
     public boolean enviarEmailSenhaAlteradaPorAdministrador(String destino, String nome) {
         SimpleMailMessage mensagem = new SimpleMailMessage();
         mensagem.setFrom(remetente);

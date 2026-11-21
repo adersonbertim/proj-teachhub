@@ -5,8 +5,8 @@
         <mat-icon class="material-symbols-outlined">edit_square</mat-icon>
       </div>
       <div>
-        <h1>Nova postagem</h1>
-        <p>Compartilhe um conteúdo ou uma tarefa com outros professores.</p>
+        <h1>{{ idEdicao ? 'Editar postagem' : 'Nova postagem' }}</h1>
+        <p>{{ idEdicao ? 'Altere o que precisar e salve.' : 'Compartilhe um conteúdo ou uma tarefa com outros professores.' }}</p>
       </div>
     </header>
 
@@ -97,9 +97,9 @@
 
     <footer class="post-footer">
       <button mat-stroked-button (click)="voltar()">Cancelar</button>
-      <button mat-flat-button color="primary" (click)="criarPostagem()" [disabled]="salvando || enviandoImagem">
-        <mat-icon class="material-symbols-outlined">send</mat-icon>
-        {{ salvando ? 'Publicando...' : 'Publicar' }}
+      <button mat-flat-button color="primary" (click)="salvarPostagem()" [disabled]="salvando || enviandoImagem">
+        <mat-icon class="material-symbols-outlined">{{ idEdicao ? 'save' : 'send' }}</mat-icon>
+        {{ salvando ? (idEdicao ? 'Salvando...' : 'Publicando...') : (idEdicao ? 'Salvar alterações' : 'Publicar') }}
       </button>
     </footer>
   </mat-card>
