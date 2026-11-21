@@ -10,3 +10,56 @@
   padding: 0 20px;
   border-bottom: 1px solid rgba(0,0,0,0.1);
 }
+
+// O painel do Material é renderizado fora do componente do header.
+.mat-mdc-menu-panel.teachhub-profile-menu {
+  width: 300px;
+  min-width: 0;
+  max-width: calc(100vw - 24px);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  background-color: var(--bg-card);
+  color: var(--text-main);
+
+  .mat-mdc-menu-content {
+    padding: 8px 12px;
+  }
+
+  .profile-menu-summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 8px 20px;
+
+    img {
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+  }
+
+  .profile-menu-name {
+    min-width: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .mat-divider {
+    border-color: var(--card-border);
+    margin: 4px 0;
+  }
+
+  .mat-mdc-menu-item {
+    min-height: 56px;
+    border-radius: 10px;
+    color: var(--text-main);
+
+    .mat-icon {
+      color: var(--text-main);
+    }
+  }
+}

@@ -5,9 +5,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterModule } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import Swal from 'sweetalert2';
-import { AdminService, ConteudoAdmin, UsuarioAdmin } from '../../services/admin.service';
+import { AdminService } from '../../services/admin.service';
 import { AuthService } from '../../core/services/auth/auth.service';
-
+import { UsuarioAdmin, ConteudoAdmin } from '../../services/model.service';
 @Component({
   selector: 'app-configuracoes',
   standalone: true,

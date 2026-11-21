@@ -36,7 +36,7 @@ public class AdminService {
         var autenticacao = SecurityContextHolder.getContext().getAuthentication();
         if (autenticacao == null || !(autenticacao.getPrincipal() instanceof Usuario usuario)
                 || autenticacao.getAuthorities().stream()
-                .noneMatch(a -> "ADMINISTRADOR".equals(a.getAuthority()))) {
+                .noneMatch(a -> "ROLE_ADMINISTRADOR".equals(a.getAuthority()))) {
             throw new AccessDeniedException("Acesso exclusivo para administradores");
         }
         return usuario;

@@ -34,5 +34,36 @@
         {{ isDarkMode ? 'light_mode' : 'dark_mode' }}
       </mat-icon>
     </button>
+    @if (logado) {
+      <button
+        mat-button
+        type="button"
+        class="profile-trigger"
+        [matMenuTriggerFor]="perfilMenu"
+        (menuOpened)="carregarPerfil()"
+        aria-label="Abrir menu do perfil">
+        <span class="profile-trigger-content">
+          <img [src]="imagemPerfil" alt="" referrerpolicy="no-referrer" (error)="usarAvatarPadrao()">
+          <mat-icon class="material-symbols-outlined">expand_more</mat-icon>
+        </span>
+      </button>
+
+      <mat-menu #perfilMenu="matMenu" class="teachhub-profile-menu" xPosition="before">
+        <div class="profile-menu-summary">
+          <img [src]="imagemPerfil" alt="Foto de perfil" referrerpolicy="no-referrer" (error)="usarAvatarPadrao()">
+          <span class="profile-menu-name">{{ nomeUsuario }}</span>
+        </div>
+        <mat-divider></mat-divider>
+        <button mat-menu-item type="button" (click)="editarPerfil()">
+          <mat-icon class="material-symbols-outlined">manage_accounts</mat-icon>
+          <span>Editar perfil</span>
+        </button>
+        <mat-divider></mat-divider>
+        <button mat-menu-item type="button" (click)="sair()">
+          <mat-icon class="material-symbols-outlined">logout</mat-icon>
+          <span>Sair</span>
+        </button>
+      </mat-menu>
+    }
   </div>
 </mat-toolbar>

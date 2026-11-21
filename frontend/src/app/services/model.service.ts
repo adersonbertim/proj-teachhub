@@ -135,3 +135,27 @@ export interface LikeStatusDTO {
   qtdLikes: number;
   curtidoPeloUsuario: boolean;
 }
+// Admin related interfaces
+export interface UsuarioAdmin {
+  id: number;
+  nome: string;
+  email: string;
+  role: string;
+  dataCadastro: string;
+  proprioUsuario: boolean;
+}
+
+export interface ConteudoAdmin {
+  id: number;
+  tipo: 'postagem' | 'comentario';
+  texto: string;
+  data: string;
+  postagemId: number;
+}
+
+export interface PaginaUsuarios {
+  content: UsuarioAdmin[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+}

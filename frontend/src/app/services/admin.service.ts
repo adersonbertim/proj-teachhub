@@ -1,30 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { ApiResponse } from './model.service';
+import { ApiResponse, ConteudoAdmin, PaginaUsuarios, UsuarioAdmin } from './model.service';
 
-export interface UsuarioAdmin {
-  id: number;
-  nome: string;
-  email: string;
-  role: string;
-  dataCadastro: string;
-  proprioUsuario: boolean;
-}
 
-export interface ConteudoAdmin {
-  id: number;
-  tipo: 'postagem' | 'comentario';
-  texto: string;
-  data: string;
-  postagemId: number;
-}
-
-interface PaginaUsuarios {
-  content: UsuarioAdmin[];
-  totalElements: number;
-  totalPages: number;
-  number: number;
-}
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
