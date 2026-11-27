@@ -1,6 +1,7 @@
 package teachhub.com.TeachHub.service;
 
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -31,6 +32,7 @@ public class AdminService {
     private final PostagemService postagemService;
     private final ComentariosService comentariosService;
     private final PasswordEncoder passwordEncoder;
+    private final EntityManager entityManager;
 
     private Usuario exigirAdministrador() {
         var autenticacao = SecurityContextHolder.getContext().getAuthentication();
@@ -74,6 +76,40 @@ public class AdminService {
                 .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));
         usuario.setRole(roles.findByNomeFuncao("administrador")
                 .orElseThrow(() -> new EntityNotFoundException("Papel de administrador não configurado")));
+        usuarios.save(usuario);
+        return UsuarioAdminDTO.fromEntity(usuario, administrador.getId());
+    }
+
+    @Transactional
+    public UsuarioAdminDTO removerAdministrador(Long id) {
+        var administrador = exigirAdministrador();
+        if (administrador.getId().equals(id)) {
+            throw new IllegalArgumentException("Você não pode remover seu próprio acesso de administrador");
+        }
+
+        // Serializa rebaixamentos e exclusões de administradores na mesma ordem de bloqueio.
+        var administradores = usuarios.bloquearAdministradores();
+        // A autenticação pode ter carregado entidades antes de aguardar os bloqueios.
+        administradores.forEach(entityManager::refresh);
+        var administradoresAtuais = administradores.stream()
+                .filter(u -> "administrador".equalsIgnoreCase(u.getRole().getNomeFuncao()))
+                .toList();
+        if (administradoresAtuais.stream().noneMatch(u -> u.getId().equals(administrador.getId()))) {
+            throw new AccessDeniedException("Seu acesso de administrador foi removido. Faça login novamente");
+        }
+
+        var usuario = administradoresAtuais.stream().filter(u -> u.getId().equals(id)).findFirst()
+                .orElseThrow(() -> {
+                    buscar(id);
+                    return new IllegalArgumentException("Este usuário não é administrador");
+                });
+        if (administradoresAtuais.size() <= 1) {
+            throw new IllegalArgumentException("Não é possível remover o último administrador do sistema");
+        }
+
+        usuario.setRole(roles.findByNomeFuncao("professor")
+                .orElseThrow(() -> new EntityNotFoundException("Papel de professor não configurado")));
+        usuario.setVersaoAutenticacao(usuario.getVersaoAutenticacao() + 1);
         usuarios.save(usuario);
         return UsuarioAdminDTO.fromEntity(usuario, administrador.getId());
     }

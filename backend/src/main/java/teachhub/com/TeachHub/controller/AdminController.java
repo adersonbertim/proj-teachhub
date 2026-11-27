@@ -36,6 +36,11 @@ public class AdminController {
         return ApiResponse.success(service.promover(id));
     }
 
+    @DeleteMapping("/{id}/administrador")
+    public ApiResponse<UsuarioAdminDTO> removerAdministrador(@PathVariable Long id) {
+        return ApiResponse.success(service.removerAdministrador(id));
+    }
+
     @PutMapping("/{id}/senha")
     public ApiResponse<Map<String, Boolean>> redefinirSenha(@PathVariable Long id,
             @RequestBody @Valid RedefinirSenhaDTO dto) {

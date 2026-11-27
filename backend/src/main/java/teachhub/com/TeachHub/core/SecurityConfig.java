@@ -64,6 +64,7 @@ public class SecurityConfig {
                     req.requestMatchers(HttpMethod.POST, "/auth/redefinir-senha").permitAll();
                     req.requestMatchers("/error").permitAll();
                     req.requestMatchers("/admin/**", "/usuarios", "/usuarios/**").hasRole("ADMINISTRADOR");
+                    req.requestMatchers("/curso/meus", "/curso/meus/**").authenticated();
                     req.requestMatchers("/curso/admin/**").hasRole("ADMINISTRADOR");
                     req.requestMatchers(HttpMethod.POST, "/curso/**").hasRole("ADMINISTRADOR");
                     req.requestMatchers(HttpMethod.DELETE, "/curso/**").hasRole("ADMINISTRADOR");

@@ -65,8 +65,8 @@ export class TutorialService {
     perfil: [
       { element: '.perfil-info', popover: { title: 'Seu perfil', description: 'É assim que outros professores veem você.', side: 'bottom' } },
       { element: '.acoes-topo', popover: { title: 'Editar e compartilhar', description: 'Edite seus dados e sua foto, ou copie o link do seu perfil para compartilhar.', side: 'bottom' } },
-      { element: '.busca-perfil', popover: { title: 'Buscar', description: 'Encontre suas postagens e seus favoritos pelo título ou pela #tag.', side: 'bottom' } },
-      { element: 'mat-tab-group', popover: { title: 'Conteúdos e favoritos', description: 'Veja suas postagens e as que você salvou como favoritas. Nas suas postagens, o lápis edita e a lixeira exclui.', side: 'top' } },
+      { element: '.busca-perfil', popover: { title: 'Buscar', description: 'Encontre seus conteúdos e tarefas pelo título ou pela #tag. Nos favoritos, busque pelo título.', side: 'bottom' } },
+      { element: 'mat-tab-group', popover: { title: 'Conteúdos, tarefas e favoritos', description: 'Suas publicações ficam separadas nas abas Conteúdos e Tarefas. Em Favoritos, veja as postagens que você salvou. Nas suas publicações, o lápis edita e a lixeira exclui.', side: 'top' } },
     ],
   };
 

@@ -35,7 +35,11 @@ export class CursoDetalheComponent implements OnInit {
       return;
     }
 
-    this.cursoService.buscarPorId(id).subscribe({
+    const consulta = this.route.snapshot.data['pessoal']
+      ? this.cursoService.buscarMeuPorId(id)
+      : this.cursoService.buscarPorId(id);
+
+    consulta.subscribe({
       next: (res) => {
         this.curso = res.data;
         this.urlPlayer = this.montarUrlPlayer(this.curso);

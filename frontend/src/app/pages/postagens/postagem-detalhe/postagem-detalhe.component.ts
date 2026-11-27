@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Subject, Subscription, takeUntil } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule, Location } from '@angular/common';
 import { PostagemService } from '../../../services/postagem.service';
@@ -13,7 +14,9 @@ import Swal from 'sweetalert2';
   templateUrl: './postagem-detalhe.component.html',
   styleUrl: './postagem-detalhe.component.scss'
 })
-export class PostagemDetalheComponent implements OnInit {
+export class PostagemDetalheComponent implements OnInit, OnDestroy {
+  private readonly cancelarRequisicoes = new Subject<void>();
+  private rotaSubscription?: Subscription;
   postagem?: PostagemDTO;
   postagemId!: number;
   carregando = true;
@@ -35,19 +38,38 @@ export class PostagemDetalheComponent implements OnInit {
   
   ) {}
 
-ngOnInit() {
-  const id = Number(this.route.snapshot.paramMap.get('id'));
-  if (isNaN(id)) {
-    this.erro = true;
-    this.carregando = false;
-    return;
+  ngOnInit() {
+    this.rotaSubscription = this.route.paramMap.subscribe((params) => {
+      this.cancelarRequisicoes.next();
+      this.postagem = undefined;
+      this.carregando = true;
+      this.erro = false;
+      this.relacionadas = [];
+      this.likeStatus = { qtdLikes: 0, curtidoPeloUsuario: false };
+      this.favoritado = false;
+      this.comentarios = [];
+      this.novoComentario = '';
+      this.enviandoComentario = false;
+
+      const id = Number(params.get('id'));
+      this.postagemId = id;
+      if (!Number.isSafeInteger(id) || id <= 0) {
+        this.erro = true;
+        this.carregando = false;
+        return;
+      }
+      this.carregarPostagem(id);
+    });
   }
-  this.postagemId = id;
-  this.carregarPostagem(id);
-}
+
+  ngOnDestroy() {
+    this.rotaSubscription?.unsubscribe();
+    this.cancelarRequisicoes.next();
+    this.cancelarRequisicoes.complete();
+  }
 
   carregarPostagem(id: number) {
-    this.postagemService.getPostagemById(id).subscribe({
+    this.postagemService.getPostagemById(id).pipe(takeUntil(this.cancelarRequisicoes)).subscribe({
       next: (response) => {
         this.postagem = response.data;
         this.carregando = false;
@@ -68,7 +90,7 @@ ngOnInit() {
 
   // Likes
   carregarLikeStatus(id: number) {
-    this.postagemService.getLikeStatus(id).subscribe({
+    this.postagemService.getLikeStatus(id).pipe(takeUntil(this.cancelarRequisicoes)).subscribe({
       next: (res) => (this.likeStatus = res.data),
       error: (err) => console.error('Erro ao carregar likes:', err)
     });
@@ -77,7 +99,7 @@ ngOnInit() {
   estadoLikePostagem() {
     if (!this.postagem || this.precisaEntrar()) return;
 
-    this.postagemService.estadoLikePostagem(this.postagemId!).subscribe({
+    this.postagemService.estadoLikePostagem(this.postagemId!).pipe(takeUntil(this.cancelarRequisicoes)).subscribe({
       next: (res) => (this.likeStatus = res.data),
       error: (err) => console.error('Erro ao curtir postagem:', err)
     });
@@ -87,7 +109,7 @@ ngOnInit() {
   // Favoritos
   carregarFavoritoStatus(id: number) {
      if (!localStorage.getItem('teachhub_token')) return;
-    this.postagemService.getFavoritoStatus(id).subscribe({
+    this.postagemService.getFavoritoStatus(id).pipe(takeUntil(this.cancelarRequisicoes)).subscribe({
       next: (res) => (this.favoritado = res.data),
       error: (err) => console.error('Erro ao carregar favorito:', err)
     });
@@ -96,7 +118,7 @@ ngOnInit() {
   estadoFavorito() {
     if (!this.postagem) return;
 
-    this.postagemService.estadoFavorito(this.postagemId!).subscribe({
+    this.postagemService.estadoFavorito(this.postagemId!).pipe(takeUntil(this.cancelarRequisicoes)).subscribe({
       next: (res) => (this.favoritado = res.data),
       error: (err) => console.error('Erro ao favoritar:', err)
     });
@@ -104,7 +126,7 @@ ngOnInit() {
 
   //Comentarios
    carregarComentarios(id: number) {
-    this.postagemService.getComentarios(id).subscribe({
+    this.postagemService.getComentarios(id).pipe(takeUntil(this.cancelarRequisicoes)).subscribe({
       next: (res) => (this.comentarios = res.data),
       error: (err) => console.error('Erro ao carregar comentários:', err)
     });
@@ -114,7 +136,7 @@ ngOnInit() {
     if (!this.novoComentario.trim() || !this.postagem) return;
 
     this.enviandoComentario = true;
-    this.postagemService.enviarComentario(this.postagemId, this.novoComentario).subscribe({
+    this.postagemService.enviarComentario(this.postagemId, this.novoComentario).pipe(takeUntil(this.cancelarRequisicoes)).subscribe({
       next: (res) => {
         this.comentarios.unshift(res.data);
         this.novoComentario = '';
@@ -135,7 +157,7 @@ ngOnInit() {
   enviarResposta(comentario: ComentarioDTO) {
     if (!comentario.novaResposta?.trim()) return;
 
-    this.postagemService.enviarResposta(comentario.id, comentario.novaResposta).subscribe({
+    this.postagemService.enviarResposta(comentario.id, comentario.novaResposta).pipe(takeUntil(this.cancelarRequisicoes)).subscribe({
       next: (res) => {
         comentario.respostas = res.data.respostas;
         comentario.novaResposta = '';
@@ -148,7 +170,7 @@ ngOnInit() {
 
   estadoLikeComentario(comentario: ComentarioDTO) {
     if (this.precisaEntrar()) return;
-    this.postagemService.estadoLikeComentario(comentario.id).subscribe({
+    this.postagemService.estadoLikeComentario(comentario.id).pipe(takeUntil(this.cancelarRequisicoes)).subscribe({
       next: (res) => {
         comentario.qtdLikes = res.data.qtdLikes;
         comentario.curtidoPeloUsuario = res.data.curtidoPeloUsuario;
@@ -158,7 +180,7 @@ ngOnInit() {
   }
 
    carregarRelacionadas(id: number) {
-    this.postagemService.getRelacionadas(id).subscribe({
+    this.postagemService.getRelacionadas(id).pipe(takeUntil(this.cancelarRequisicoes)).subscribe({
       next: (res) => (this.relacionadas = res.data.content),
       error: (err) => console.error('Erro ao carregar relacionadas:', err)
     });
@@ -185,6 +207,7 @@ private avisarErro(err: any, mensagem: string) {
 }
 
 excluirComentario(comentario: ComentarioDTO) {
+  const postagemAtual = this.postagem;
   Swal.fire({
     title: 'Excluir comentário?',
     text: 'As respostas dele também serão apagadas.',
@@ -194,9 +217,9 @@ excluirComentario(comentario: ComentarioDTO) {
     confirmButtonText: 'Sim, excluir',
     cancelButtonText: 'Cancelar'
   }).then((result) => {
-    if (!result.isConfirmed) return;
+    if (!result.isConfirmed || this.rotaSubscription?.closed || this.postagem !== postagemAtual) return;
 
-    this.postagemService.excluirComentario(comentario.id).subscribe({
+    this.postagemService.excluirComentario(comentario.id).pipe(takeUntil(this.cancelarRequisicoes)).subscribe({
       next: () => this.carregarComentarios(this.postagemId),
       error: (err) => Swal.fire('Erro', err.error?.message || 'Não foi possível excluir o comentário.', 'error')
     });

@@ -20,6 +20,30 @@ export class CursoService {
     return this.http.get<ApiResponse<CursoDTO>>(`${this.baseUrl}/${id}`);
   }
 
+  listarMeus(): Observable<ApiResponse<CursoDTO[]>> {
+    return this.http.get<ApiResponse<CursoDTO[]>>(`${this.baseUrl}/meus`);
+  }
+
+  buscarMeuPorId(id: number): Observable<ApiResponse<CursoDTO>> {
+    return this.http.get<ApiResponse<CursoDTO>>(`${this.baseUrl}/meus/${id}`);
+  }
+
+  pesquisarParaMim(termo: string): Observable<ApiResponse<ResultadoYoutubeDTO[]>> {
+    return this.http.get<ApiResponse<ResultadoYoutubeDTO[]>>(`${this.baseUrl}/meus/youtube`, { params: { termo } });
+  }
+
+  adicionarMeu(resultado: ResultadoYoutubeDTO, categoria: string): Observable<ApiResponse<CursoDTO>> {
+    const id = encodeURIComponent(resultado.idExterno);
+    const link = resultado.tipo === 'PLAYLIST'
+      ? `https://www.youtube.com/playlist?list=${id}`
+      : `https://www.youtube.com/watch?v=${id}`;
+    return this.http.post<ApiResponse<CursoDTO>>(`${this.baseUrl}/meus`, { link, categoria });
+  }
+
+  removerMeu(id: number): Observable<ApiResponse<string>> {
+    return this.http.delete<ApiResponse<string>>(`${this.baseUrl}/meus/${id}`);
+  }
+
   listarParaGerenciar(): Observable<ApiResponse<CursoDTO[]>> {
     return this.http.get<ApiResponse<CursoDTO[]>>(`${this.baseUrl}/admin/todos`);
   }

@@ -130,8 +130,8 @@
       <div class="conteudos-container">
         <div
           class="conteudos-lista"
-          *ngIf="postagensFiltradas.length > 0">
-          <mat-card class="conteudo-item" appearance="outlined" *ngFor="let conteudo of postagensFiltradas" [routerLink]="['/postagens', conteudo.idPostagem]">
+          *ngIf="conteudosFiltrados.length > 0">
+          <mat-card class="conteudo-item" appearance="outlined" *ngFor="let conteudo of conteudosFiltrados" [routerLink]="['/postagens', conteudo.idPostagem]">
 
             <mat-card-content>
               <mat-icon class="material-symbols-outlined">
@@ -175,13 +175,58 @@
         </div>
         <div
           class="sem-conteudo"
-          *ngIf="postagensFiltradas.length === 0">
+          *ngIf="conteudosFiltrados.length === 0">
           <mat-icon class="material-symbols-outlined">
             {{ busca ? 'search_off' : 'inbox' }}
           </mat-icon>
 
-          <p>{{ busca ? 'Nenhuma postagem encontrada' : 'Nenhum conteúdo publicado ainda' }}</p>
+          <p>{{ busca ? 'Nenhum conteúdo encontrado' : 'Nenhum conteúdo publicado ainda' }}</p>
 
+          <span class="subtle-text">
+            {{ busca ? 'Tente buscar por outro título ou tag' : 'Volte em breve para novidades' }}
+          </span>
+        </div>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Tarefas">
+      <div class="conteudos-container">
+        <div class="conteudos-lista" *ngIf="tarefasFiltradas.length > 0">
+          <mat-card class="conteudo-item" appearance="outlined" *ngFor="let tarefa of tarefasFiltradas" [routerLink]="['/postagens', tarefa.idPostagem]">
+            <mat-card-content>
+              <mat-icon class="material-symbols-outlined">assignment</mat-icon>
+
+              <div class="conteudo-texto">
+                <span class="conteudo-titulo">{{ tarefa.titulo }}</span>
+                <span class="conteudo-data">{{ tarefa.dataCriacao | date:'dd/MM/yyyy' }}</span>
+              </div>
+
+              <button
+                mat-icon-button
+                class="btn-editar-postagem"
+                *ngIf="perfil.souDono"
+                (click)="editarPostagem(tarefa.idPostagem); $event.stopPropagation()"
+                aria-label="Editar tarefa">
+                <mat-icon class="material-symbols-outlined">edit</mat-icon>
+              </button>
+
+              <button
+                mat-icon-button
+                class="btn-excluir"
+                *ngIf="perfil.souDono"
+                (click)="excluirPostagem(tarefa.idPostagem); $event.stopPropagation()"
+                aria-label="Excluir tarefa">
+                <mat-icon class="material-symbols-outlined">delete</mat-icon>
+              </button>
+            </mat-card-content>
+          </mat-card>
+        </div>
+
+        <div class="sem-conteudo" *ngIf="tarefasFiltradas.length === 0">
+          <mat-icon class="material-symbols-outlined">
+            {{ busca ? 'search_off' : 'assignment' }}
+          </mat-icon>
+          <p>{{ busca ? 'Nenhuma tarefa encontrada' : 'Nenhuma tarefa publicada ainda' }}</p>
           <span class="subtle-text">
             {{ busca ? 'Tente buscar por outro título ou tag' : 'Volte em breve para novidades' }}
           </span>

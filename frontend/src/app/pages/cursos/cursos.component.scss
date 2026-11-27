@@ -1,5 +1,39 @@
 @use "variables" as *;
 
+.link-curso {
+  color: inherit;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.remover-curso {
+  margin: 0 12px 12px;
+}
+
+.pesquisa-youtube {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .form-pesquisa {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    mat-form-field {
+      flex: 1;
+      min-width: 200px;
+    }
+  }
+
+  .corpo {
+    gap: 12px;
+  }
+}
+
 .cursos-container {
   max-width: 1180px;
   color: var(--text-main);

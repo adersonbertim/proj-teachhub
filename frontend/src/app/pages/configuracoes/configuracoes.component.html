@@ -49,6 +49,7 @@
               <button type="button" class="secundario" (click)="verConteudos(usuario)" [disabled]="ocupado">Conteúdos</button>
               <button type="button" class="secundario" (click)="abrirSenha(usuario)" [disabled]="ocupado">Redefinir senha</button>
               <button type="button" class="secundario" *ngIf="usuario.role !== 'administrador'" (click)="promover(usuario)" [disabled]="ocupado">Tornar administrador</button>
+              <button type="button" class="perigo" *ngIf="usuario.role === 'administrador' && !usuario.proprioUsuario" (click)="removerAdministrador(usuario)" [disabled]="ocupado">Remover acesso de administrador</button>
               <button type="button" class="perigo" (click)="excluirConta(usuario)" [disabled]="ocupado || usuario.proprioUsuario">Excluir conta</button>
             </div></td>
           </tr>

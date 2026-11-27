@@ -4,7 +4,7 @@
     <div class="hero-topo">
       <div>
         <h1>Cursos para professores</h1>
-        <p>Conteúdos selecionados pela equipe do TeachHub para apoiar o seu dia a dia em sala de aula.</p>
+        <p>Explore os cursos da plataforma e salve conteúdos do YouTube na sua própria lista.</p>
       </div>
 
       <a mat-stroked-button class="btn-gerenciar" *ngIf="isAdmin" routerLink="/cursos/gerenciar">
@@ -13,7 +13,7 @@
       </a>
     </div>
 
-    <div class="busca">
+    <div class="busca" *ngIf="aba !== 'youtube'">
       <mat-icon class="material-symbols-outlined">search</mat-icon>
       <input type="text" placeholder="Buscar curso" [(ngModel)]="termo">
       <button mat-icon-button *ngIf="termo" (click)="termo = ''" aria-label="Limpar busca">
@@ -22,7 +22,50 @@
     </div>
   </section>
 
-  <nav class="categorias" aria-label="Categorias">
+  <nav class="categorias abas-cursos" aria-label="Opções de cursos">
+    <button class="categoria" [class.ativa]="aba === 'plataforma'" [attr.aria-pressed]="aba === 'plataforma'" (click)="selecionarAba('plataforma')">Cursos da plataforma</button>
+    <button class="categoria" *ngIf="logado" [class.ativa]="aba === 'meus'" [attr.aria-pressed]="aba === 'meus'" (click)="selecionarAba('meus')">Meus cursos</button>
+    <button class="categoria" *ngIf="logado" [class.ativa]="aba === 'youtube'" [attr.aria-pressed]="aba === 'youtube'" (click)="selecionarAba('youtube')">Buscar no YouTube</button>
+    <a mat-button *ngIf="!logado" routerLink="/login">Entre para salvar seus próprios cursos</a>
+  </nav>
+
+  <section class="pesquisa-youtube" *ngIf="aba === 'youtube' && logado">
+    <form class="form-pesquisa" (ngSubmit)="pesquisar()">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Tema do curso</mat-label>
+        <input matInput name="termoYoutube" [(ngModel)]="termoYoutube" placeholder="Ex.: planejamento de aulas">
+      </mat-form-field>
+      <button mat-flat-button color="primary" type="submit" [disabled]="pesquisando || !termoYoutube.trim()">Pesquisar</button>
+    </form>
+    <p>Escolha uma categoria e adicione o conteúdo aos seus cursos. Aguarde 10 segundos entre pesquisas.</p>
+    <mat-spinner *ngIf="pesquisando" diameter="36" aria-label="Pesquisando cursos"></mat-spinner>
+    <p role="alert" *ngIf="erroPesquisa">{{ erroPesquisa }}</p>
+    <div class="grid" *ngIf="!pesquisando">
+      <article class="card" *ngFor="let resultado of resultados">
+        <div class="thumb"><img *ngIf="resultado.imagem" [src]="resultado.imagem" [alt]="resultado.titulo" loading="lazy"></div>
+        <div class="corpo">
+          <h3>{{ resultado.titulo }}</h3>
+          <span class="canal">{{ resultado.canal }}</span>
+          <span>{{ resultado.tipo === 'PLAYLIST' ? 'Playlist' : 'Vídeo' }}</span>
+          <ng-container *ngIf="!resultado.jaAdicionado">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Categoria</mat-label>
+              <mat-select [(ngModel)]="categoriaDoResultado[resultado.idExterno]" [disabled]="adicionando.has(resultado.idExterno)">
+                <mat-option *ngFor="let categoria of categorias" [value]="categoria.nome">{{ categoria.nome }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <button mat-flat-button color="primary" (click)="adicionarMeu(resultado)" [disabled]="!categoriaDoResultado[resultado.idExterno] || adicionando.has(resultado.idExterno)">
+              {{ adicionando.has(resultado.idExterno) ? 'Adicionando...' : 'Adicionar aos meus cursos' }}
+            </button>
+          </ng-container>
+          <span *ngIf="resultado.jaAdicionado" role="status">Já está em Meus cursos</span>
+        </div>
+      </article>
+    </div>
+    <div class="vazio" *ngIf="pesquisou && !pesquisando && resultados.length === 0"><p>Nenhum resultado para essa pesquisa.</p></div>
+  </section>
+
+  <nav class="categorias" aria-label="Categorias" *ngIf="aba !== 'youtube'">
     <button
       class="categoria"
       [class.ativa]="!categoriaSelecionada"
@@ -41,13 +84,13 @@
     </button>
   </nav>
 
-  <section class="lista">
-    <div class="lista-header" *ngIf="!carregando && !erro">
+  <section class="lista" *ngIf="aba !== 'youtube'">
+    <div class="lista-header" *ngIf="!carregandoLista && !erroLista">
       <h2>{{ categoriaSelecionada || 'Todos os cursos' }}</h2>
       <span class="total">{{ cursosFiltrados.length }} {{ cursosFiltrados.length === 1 ? 'curso' : 'cursos' }}</span>
     </div>
 
-    <div class="grid" *ngIf="carregando">
+    <div class="grid" *ngIf="carregandoLista">
       <div class="card skeleton" *ngFor="let i of [1, 2, 3, 4, 5, 6]">
         <div class="thumb"></div>
         <div class="corpo">
@@ -58,8 +101,9 @@
       </div>
     </div>
 
-    <div class="grid" *ngIf="!carregando && cursosFiltrados.length > 0">
-      <a class="card" *ngFor="let curso of cursosFiltrados" [routerLink]="['/cursos', curso.idCurso]">
+    <div class="grid" *ngIf="!carregandoLista && !erroLista && cursosFiltrados.length > 0">
+      <article class="card" *ngFor="let curso of cursosFiltrados">
+      <a class="link-curso" [routerLink]="aba === 'meus' ? ['/cursos/meus', curso.idCurso] : ['/cursos', curso.idCurso]">
         <div class="thumb">
           <img *ngIf="curso.imagem" [src]="curso.imagem" [alt]="curso.titulo" loading="lazy">
           <div class="sem-imagem" *ngIf="!curso.imagem">
@@ -83,19 +127,22 @@
           </span>
         </div>
       </a>
+      <button mat-button class="remover-curso" *ngIf="aba === 'meus'" (click)="removerMeu(curso)" [disabled]="removendo.has(curso.idCurso)">Remover dos meus cursos</button>
+      </article>
     </div>
 
-    <div class="vazio" *ngIf="!carregando && (erro || cursosFiltrados.length === 0)">
-      <mat-icon class="material-symbols-outlined">{{ erro ? 'cloud_off' : 'school' }}</mat-icon>
-      <ng-container *ngIf="erro">
+    <div class="vazio" *ngIf="!carregandoLista && (erroLista || cursosFiltrados.length === 0)">
+      <mat-icon class="material-symbols-outlined">{{ erroLista ? 'cloud_off' : 'school' }}</mat-icon>
+      <ng-container *ngIf="erroLista">
         <p>Não foi possível carregar os cursos</p>
         <span>Tente novamente em alguns instantes</span>
       </ng-container>
-      <ng-container *ngIf="!erro && cursos.length === 0">
-        <p>Nenhum curso disponível ainda</p>
-        <span>Em breve teremos conteúdos selecionados para você</span>
+      <ng-container *ngIf="!erroLista && cursosDaAba.length === 0">
+        <p>{{ aba === 'meus' ? 'Você ainda não salvou nenhum curso' : 'Nenhum curso disponível ainda' }}</p>
+        <span>{{ aba === 'meus' ? 'Busque um tema no YouTube para começar sua lista' : 'Em breve teremos conteúdos selecionados para você' }}</span>
+        <button mat-button color="primary" *ngIf="logado" (click)="selecionarAba('youtube')">Buscar no YouTube</button>
       </ng-container>
-      <ng-container *ngIf="!erro && cursos.length > 0">
+      <ng-container *ngIf="!erroLista && cursosDaAba.length > 0">
         <p>Nenhum curso encontrado</p>
         <button mat-button color="primary" (click)="limparFiltros()">Limpar filtros</button>
       </ng-container>

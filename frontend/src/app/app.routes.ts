@@ -80,6 +80,13 @@ export const routes: Routes = [
                 loadComponent: () => import('./pages/cursos/cursos-gerenciar/cursos-gerenciar.component').then(m => m.CursosGerenciarComponent)
             },
             {
+                path: 'cursos/meus/:id',
+                canActivate: [authGuard],
+                data: { pessoal: true },
+                title: 'Meu curso | TeachHub',
+                loadComponent: () => import('./pages/cursos/curso-detalhe/curso-detalhe.component').then(m => m.CursoDetalheComponent)
+            },
+            {
                 path: 'cursos/:id',
                 title: 'Curso | TeachHub',
                 loadComponent: () => import('./pages/cursos/curso-detalhe/curso-detalhe.component').then(m => m.CursoDetalheComponent)

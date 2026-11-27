@@ -89,6 +89,20 @@ export class ConfiguracoesComponent implements OnInit {
     });
   }
 
+  async removerAdministrador(usuario: UsuarioAdmin) {
+    await this.executar(async () => {
+      if (!await this.confirmar('Remover acesso de administrador?',
+        `${usuario.nome} passará a ser professor e precisará entrar novamente no sistema. A conta e seus conteúdos serão preservados.`)) return;
+      const { data } = await firstValueFrom(this.admin.removerAdministrador(usuario.id));
+      this.usuarios = this.usuarios.map(item => item.id === data.id ? data : item);
+      if (this.selecionado?.id === data.id) this.selecionado = data;
+      if (this.usuarioSenha?.id === data.id) this.usuarioSenha = data;
+      await Swal.fire('Acesso administrativo removido',
+        'O usuário agora é professor. Suas sessões anteriores foram invalidadas.', 'success');
+      await this.carregarUsuarios();
+    });
+  }
+
   async excluirConta(usuario: UsuarioAdmin) {
     await this.executar(async () => {
       if (!await this.confirmar('Excluir conta definitivamente?',

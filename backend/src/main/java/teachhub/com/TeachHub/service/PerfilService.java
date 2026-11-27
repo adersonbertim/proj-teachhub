@@ -6,6 +6,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import jakarta.persistence.EntityNotFoundException;
 import teachhub.com.TeachHub.model.inscricoes.InscricoesRepository;
+import teachhub.com.TeachHub.model.curso.CursoPessoalRepository;
 import teachhub.com.TeachHub.model.itens_notficacao.ItensNotificacaoRepository;
 import org.springframework.web.multipart.MultipartFile;
 import teachhub.com.TeachHub.model.like.LikeRepository;
@@ -31,6 +32,7 @@ public class PerfilService {
     private final LikeRepository likeRepository;
     private final EmailService emailService;
     private final InscricoesRepository inscricoesRepository;
+    private final CursoPessoalRepository cursoPessoalRepository;
     private final ItensNotificacaoRepository itensNotificacaoRepository;
 
     public PerfilService(
@@ -42,6 +44,7 @@ public class PerfilService {
             ComentariosService comentariosService, LikeRepository likeRepository,
             EmailService emailService,
             InscricoesRepository inscricoesRepository,
+            CursoPessoalRepository cursoPessoalRepository,
             ItensNotificacaoRepository itensNotificacaoRepository
     ) {
         this.usuarioService = usuarioService;
@@ -54,6 +57,7 @@ public class PerfilService {
         this.likeRepository = likeRepository;
         this.emailService = emailService;
         this.inscricoesRepository = inscricoesRepository;
+        this.cursoPessoalRepository = cursoPessoalRepository;
         this.itensNotificacaoRepository = itensNotificacaoRepository;
     }
 
@@ -119,6 +123,7 @@ public class PerfilService {
             throw new IllegalArgumentException("Não é possível excluir o último administrador do sistema");
         }
         inscricoesRepository.deleteByUsuario(usuario);
+        cursoPessoalRepository.deleteByUsuario(usuario);
         itensNotificacaoRepository.deleteByUsuario(usuario);
         favoritoService.deletarTodosDoUsuario(usuario);
         likeRepository.deleteByUsuario(usuario);

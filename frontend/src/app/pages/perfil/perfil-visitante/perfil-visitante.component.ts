@@ -84,6 +84,14 @@ export class PerfilVisitanteComponent implements OnInit {
       p.titulo.toLowerCase().includes(termo) || p.tags?.some(tag => tag.includes(termo)));
   }
 
+  get conteudosFiltrados() {
+    return this.postagensFiltradas.filter(postagem => !postagem.tarefa);
+  }
+
+  get tarefasFiltradas() {
+    return this.postagensFiltradas.filter(postagem => postagem.tarefa);
+  }
+
   get favoritosFiltrados() {
     const termo = this.termoBusca();
     return this.favoritos.filter(f => f.tituloPostagem.toLowerCase().includes(termo));

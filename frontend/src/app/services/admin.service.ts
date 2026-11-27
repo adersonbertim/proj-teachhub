@@ -22,6 +22,10 @@ export class AdminService {
     return this.http.put<ApiResponse<UsuarioAdmin>>(`${this.url}/${id}/administrador`, {});
   }
 
+  removerAdministrador(id: number) {
+    return this.http.delete<ApiResponse<UsuarioAdmin>>(`${this.url}/${id}/administrador`);
+  }
+
   redefinirSenha(id: number, novaSenha: string) {
     return this.http.put<ApiResponse<{ emailEnviado: boolean }>>(`${this.url}/${id}/senha`, { novaSenha });
   }
